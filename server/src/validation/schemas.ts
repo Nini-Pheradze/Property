@@ -18,7 +18,7 @@ const phone = z
   .trim()
   .refine((v) => /^\+?\d{9,12}$/.test(v.replace(/[\s()-]/g, '')), 'ტელეფონის ნომერი არასწორია');
 
-// ---------- ავტორიზაცია ----------
+//ავტორიზაცია
 
 const optionalText = (max: number) =>
   z.preprocess((v) => (v === '' ? null : v), z.string().trim().max(max).nullable().optional());
@@ -87,7 +87,7 @@ export const changePasswordSchema = z.object({
   newPassword: z.string().min(6, 'პაროლი მინიმუმ 6 სიმბოლო'),
 });
 
-// ---------- განცხადება ----------
+//განცხადება
 
 const optionalInt = z.coerce.number().int().min(0).nullable().optional();
 
@@ -129,7 +129,7 @@ export const vipSchema = z.object({
   days: z.coerce.number().int().min(1).max(90).default(7),
 });
 
-// ---------- ძებნის პარამეტრები (query string) ----------
+//ძებნის პარამეტრები
 
 /** "1,2,5" ან ["1","2"] -> [1, 2, 5] */
 const csv = <T extends z.ZodType>(item: T) =>

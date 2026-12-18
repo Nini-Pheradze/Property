@@ -24,7 +24,7 @@ import {
 const id = { type: String, default: () => randomUUID() };
 const options = { versionKey: false as const };
 
-// ---------- მომხმარებელი ----------
+//მომხმარებელი
 const userSchema = new Schema(
   {
     _id: id,
@@ -59,7 +59,7 @@ const userSchema = new Schema(
   options,
 );
 
-// ---------- განცხადება ----------
+//განცხადება
 const propertySchema = new Schema(
   {
     _id: id,
@@ -109,7 +109,7 @@ const propertySchema = new Schema(
 propertySchema.index({ listingStatus: 1, dealType: 1, propertyType: 1, city: 1, priceUsd: 1 });
 propertySchema.index({ vipRank: -1, bumpedAt: -1 });
 
-// ---------- რჩეული ----------
+//რჩეული
 const favoriteSchema = new Schema(
   {
     userId: { type: String, ref: 'User', required: true },
@@ -120,7 +120,7 @@ const favoriteSchema = new Schema(
 );
 favoriteSchema.index({ userId: 1, propertyId: 1 }, { unique: true });
 
-// ---------- მოთხოვნა (lead) ----------
+//მოთხოვნა
 const inquirySchema = new Schema(
   {
     _id: id,
@@ -138,7 +138,7 @@ const inquirySchema = new Schema(
 );
 inquirySchema.index({ recipientId: 1, status: 1 });
 
-// ---------- გადახდა ----------
+//გადახდა
 const paymentSchema = new Schema(
   {
     _id: id,

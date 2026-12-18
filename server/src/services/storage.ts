@@ -8,6 +8,7 @@ import { randomUUID } from 'crypto';
 import fs from 'fs/promises';
 import path from 'path';
 import { env } from '../config/env';
+import { AppError } from '../utils/AppError';
 
 export const UPLOAD_DIR = path.join(process.cwd(), 'uploads');
 
@@ -42,7 +43,14 @@ async function saveToDisk(file: Express.Multer.File): Promise<string> {
 }
 
 export async function saveImages(files: Express.Multer.File[]): Promise<string[]> {
-  return Promise.all(files.map((f) => (useCloudinary ? uploadToCloudinary(f) : saveToDisk(f))));
+  try {
+    return await Promise.all(files.map((f) => (useCloudinary ? uploadToCloudinary(f) : saveToDisk(f))));
+  } catch (err) {
+    // Cloudinary-ს შეცდომა Error არ არის ({ message, http_code }) - გასაგებ ტექსტად ვაქცევთ
+    const message = (err as { message?: string })?.message ?? String(err);
+    console.error('ფოტოს ატვირთვა ვერ მოხერხდა:', err);
+    throw new AppError(`ფოტოს ატვირთვა ვერ მოხერხდა: ${message}`, 502);
+  }
 }
 
 export const storageMode = useCloudinary ? 'cloudinary' : 'local';

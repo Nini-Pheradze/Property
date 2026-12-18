@@ -28,7 +28,6 @@ import {
 } from '../types';
 import { FavoriteModel, InquiryModel, PaymentModel, PropertyModel, UserModel } from './models';
 
-// ---------- დამხმარეები ----------
 
 /** Mongo-ს დოკუმენტი -> ჩვენი ობიექტი (_id -> id) */
 function toEntity<T>(doc: unknown): T {
@@ -51,7 +50,7 @@ function notFound(entity: string, id: string): never {
   throw new Error(`${entity} ${id} not found`);
 }
 
-// ================= მომხმარებლები =================
+//მომხმარებლები
 
 const users: UserRepository = {
   async findById(id) {
@@ -105,7 +104,7 @@ const users: UserRepository = {
   },
 };
 
-// ================= განცხადებები =================
+//განცხადებები
 
 /** ფილტრები -> Mongo-ს query */
 function propertyFilter(f: PropertyFilters): FilterQuery<unknown> {
@@ -234,7 +233,7 @@ const properties: PropertyRepository = {
   },
 };
 
-// ================= რჩეულები =================
+//რჩეულები
 
 const favorites: FavoriteRepository = {
   async toggle(userId, propertyId) {
@@ -260,7 +259,7 @@ const favorites: FavoriteRepository = {
   },
 };
 
-// ================= მოთხოვნები =================
+//მოთხოვნები
 
 const inquiries: InquiryRepository = {
   async create(data) {
@@ -293,7 +292,7 @@ const inquiries: InquiryRepository = {
   },
 };
 
-// ================= გადახდები =================
+//გადახდები
 
 const payments: PaymentRepository = {
   async create(data) {
@@ -335,7 +334,7 @@ const payments: PaymentRepository = {
   },
 };
 
-// ================= კავშირი =================
+//კავშირი
 
 export function createMongoRepositories(): Repositories {
   // Mongoose მოთხოვნებს "ინახავს", სანამ კავშირი დამყარდება - ამიტომ await აქ საჭირო არ არის

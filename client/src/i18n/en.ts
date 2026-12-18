@@ -559,6 +559,7 @@ const en: Record<string, string> = {
   'გადახდის სისტემის შეცდომა: {0}': 'Payment system error: {0}',
   'არასწორი JSON': 'Invalid JSON',
   'სერვერის შეცდომა': 'Server error',
+  'ფოტოს ატვირთვა ვერ მოხერხდა: {0}': 'Photo upload failed: {0}',
   'ძალიან ბევრი მცდელობა - სცადე 15 წუთში': 'Too many attempts - try again in 15 minutes',
   'წერილი უკვე გაიგზავნა - სცადე რამდენიმე წუთში': 'Email already sent - try again in a few minutes',
   'დასაშვებია მხოლოდ JPG, PNG ან WEBP ფოტო': 'Only JPG, PNG or WEBP photos are allowed',

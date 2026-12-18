@@ -31,7 +31,7 @@ import {
 } from '../validation/schemas';
 const router = Router();
 
-// ---------- საერთო ----------
+//საერთო
 router.get('/health', (_req, res) => {
   res.json({ status: 'ok' });
 });
@@ -43,7 +43,7 @@ router.get('/debug-sentry', protect, restrictTo('admin'), () => {
 });
 router.post('/uploads', protect, requireVerified, requireSeller, uploadImages, meta.uploadImages);
 
-// ---------- ავტორიზაცია ----------
+//ავტორიზაცია
 router.post('/auth/register', authLimiter, validate(registerSchema), auth.register);
 router.post('/auth/login', authLimiter, validate(loginSchema), auth.login);
 router.post('/auth/google', authLimiter, validate(googleLoginSchema), auth.googleLogin);
@@ -51,22 +51,22 @@ router.get('/auth/me', protect, auth.getMe);
 router.patch('/auth/me', protect, validate(updateMeSchema), auth.updateMe);
 router.patch('/auth/password', protect, validate(changePasswordSchema), auth.changePassword);
 
-// ელ-ფოსტის დადასტურება
+//ელ-ფოსტის დადასტურება
 router.post('/auth/verify-email', validate(tokenSchema), auth.verifyEmail);
 router.post('/auth/resend-verification', protect, emailLimiter, auth.resendVerification);
 
-// პაროლის აღდგენა
+//პაროლის აღდგენა
 router.post('/auth/forgot-password', emailLimiter, validate(forgotPasswordSchema), auth.forgotPassword);
 router.post('/auth/reset-password', authLimiter, validate(resetPasswordSchema), auth.resetPassword);
 
-// 2FA
+//2FA
 router.post('/auth/2fa/setup', protect, auth.setupTwoFactor);
 router.post('/auth/2fa/enable', protect, validate(twoFactorCodeSchema), auth.enableTwoFactor);
 router.post('/auth/2fa/disable', protect, validate(twoFactorCodeSchema), auth.disableTwoFactor);
 router.post('/auth/2fa/login', authLimiter, validate(twoFactorLoginSchema), auth.loginTwoFactor);
 
-// ---------- განცხადებები ----------
-// ⚠️ /featured და /mine უნდა იყოს /:id-ზე ადრე, თორემ Express მათ id-დ აღიქვამს
+//განცხადებები
+// /featured და /mine უნდა იყოს /:id-ზე ადრე, თორემ Express მათ id-დ აღიქვამს
 router.get('/properties', optionalAuth, properties.listProperties);
 router.get('/properties/featured', optionalAuth, properties.featuredProperties);
 router.get('/properties/mine', protect, properties.myProperties);
@@ -78,13 +78,13 @@ router.delete('/properties/:id', protect, properties.deleteProperty);
 router.patch('/properties/:id/bump', protect, properties.bumpProperty);
 router.patch('/properties/:id/vip', protect, validate(vipSchema), properties.setVip);
 
-// ---------- მოთხოვნები (leads) ----------
+//მოთხოვნები
 router.post('/properties/:id/inquiries', optionalAuth, emailLimiter, validate(inquirySchema), inquiries.createInquiry);
 router.get('/inquiries/received', protect, inquiries.receivedInquiries);
 router.get('/inquiries/sent', protect, inquiries.sentInquiries);
 router.patch('/inquiries/:id', protect, validate(inquiryStatusSchema), inquiries.updateInquiry);
 
-// ---------- გადახდები (Stripe) ----------
+//გადახდები
 // webhook რეგისტრირებულია server.ts-ში (raw body სჭირდება)
 router.post('/payments/listing/:propertyId', protect, payments.listingCheckout);
 router.post('/payments/vip/:propertyId', protect, validate(vipSchema), payments.vipCheckout);
@@ -92,17 +92,17 @@ router.get('/payments/verify', protect, payments.verifyPayment);
 router.get('/payments', protect, payments.myPayments);
 router.get('/admin/payments', protect, restrictTo('admin'), payments.allPayments);
 
-// ---------- პანელი და აგენტები ----------
+//პანელი და აგენტები
 router.get('/dashboard', protect, dashboard.getDashboard);
 router.get('/agents', dashboard.listAgents);
 router.get('/agents/:id', dashboard.getAgent);
 
-// ---------- რჩეულები ----------
+//რჩეულები
 router.get('/favorites', protect, favorites.listFavorites);
 router.get('/favorites/ids', protect, favorites.favoriteIds);
 router.post('/favorites/:propertyId', protect, favorites.toggleFavorite);
 
-// ---------- ადმინი ----------
+//ადმინი
 // განცხადებების წაშლა/VIP ადმინს შეუძლია ზემოთ არსებული /properties/:id მარშრუტებით
 router.get('/admin/stats', protect, restrictTo('admin'), admin.getStats);
 router.get('/admin/users', protect, restrictTo('admin'), admin.listUsers);

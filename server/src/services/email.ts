@@ -103,7 +103,7 @@ export async function sendEmail(mail: Mail): Promise<void> {
   });
 }
 
-// ---------- კონკრეტული წერილები ----------
+//კონკრეტული წერილები
 
 export function sendVerificationEmail(to: string, name: string, token: string) {
   return sendEmail({
@@ -154,5 +154,5 @@ export function sendInquiryEmail(
  * შეცდომა კი (მაგ. Gmail მიუწვდომელია) მთავარ მოქმედებას არ ჩააგდებს.
  */
 export function sendSafely(send: () => Promise<void>): void {
-  send().catch((err) => console.error('📧 წერილის გაგზავნა ვერ მოხერხდა:', (err as Error).message));
+  send().catch((err) => console.error('წერილის გაგზავნა ვერ მოხერხდა:', (err as Error).message));
 }

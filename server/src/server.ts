@@ -45,10 +45,10 @@ if (sentryEnabled) Sentry.setupExpressErrorHandler(app);
 app.use(errorHandler);
 
 app.listen(env.port, () => {
-  console.log(`🏠 Server running on ${env.serverUrl}`);
-  console.log(`   ფოტოები: ${storageMode === 'cloudinary' ? 'Cloudinary' : 'ლოკალური (uploads/)'}`);
-  console.log(`   ელ-ფოსტა: ${emailMode === 'brevo' ? 'Brevo API' : emailMode === 'smtp' ? 'SMTP' : 'ტერმინალში (SMTP არ არის დაყენებული)'}`);
-  console.log(`   გადახდები: ${paymentsEnabled ? 'Stripe' : 'გამორთული (უფასო)'}`);
-  console.log(`   Sentry: ${sentryEnabled ? 'ჩართული' : 'გამორთული'}`);
-  console.log(`   ბაზა: ${databaseMode === 'mongo' ? 'MongoDB' : 'JSON ფაილი (data/db.json)'}`);
+  console.log(`Server running on ${env.serverUrl}`);
+  console.log(`ფოტოები: ${storageMode === 'cloudinary' ? 'Cloudinary' : 'ლოკალური (uploads/)'}`);
+  console.log(`ელ-ფოსტა: ${emailMode === 'brevo' ? 'Brevo API' : emailMode === 'smtp' ? 'SMTP' : 'ტერმინალში (SMTP არ არის დაყენებული)'}`);
+  console.log(`გადახდები: ${paymentsEnabled ? 'Stripe' : 'გამორთული (უფასო)'}`);
+  console.log(`Sentry: ${sentryEnabled ? 'ჩართული' : 'გამორთული'}`);
+  console.log(`ბაზა: ${databaseMode === 'mongo' ? 'MongoDB' : 'JSON ფაილი (data/db.json)'}`);
 });

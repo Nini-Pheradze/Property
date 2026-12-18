@@ -7,7 +7,7 @@ import { createHash, randomBytes } from 'crypto';
 import { Secret, TOTP } from 'otpauth';
 import QRCode from 'qrcode';
 
-// ---------- ერთჯერადი ტოკენები ----------
+//ერთჯერადი ტოკენები
 
 export const hashToken = (raw: string) => createHash('sha256').update(raw).digest('hex');
 
@@ -23,7 +23,7 @@ export function createOneTimeToken(validForMs: number) {
 
 export const HOUR = 60 * 60 * 1000;
 
-// ---------- 2FA (TOTP) ----------
+//2FA
 
 const ISSUER = 'Property';
 

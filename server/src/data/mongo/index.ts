@@ -88,7 +88,7 @@ const users: UserRepository = {
     const doc = await UserModel.findByIdAndUpdate(
       id,
       { $set: { ...data, ...(data.email ? { email: data.email.toLowerCase() } : {}) } },
-      { new: true },
+      { returnDocument: 'after' },
     ).lean();
     return toEntity<User>(doc) ?? notFound('User', id);
   },
@@ -197,7 +197,7 @@ const properties: PropertyRepository = {
     const doc = await PropertyModel.findByIdAndUpdate(
       id,
       { $set: { ...withRank(data), updatedAt: new Date() } },
-      { new: true },
+      { returnDocument: 'after' },
     ).lean();
     return toEntity<Property>(doc) ?? notFound('Property', id);
   },
@@ -282,7 +282,7 @@ const inquiries: InquiryRepository = {
     return paginated(toEntities<Inquiry>(items), total, page, limit);
   },
   async update(id, data) {
-    const doc = await InquiryModel.findByIdAndUpdate(id, { $set: data }, { new: true }).lean();
+    const doc = await InquiryModel.findByIdAndUpdate(id, { $set: data }, { returnDocument: 'after' }).lean();
     return toEntity<Inquiry>(doc) ?? notFound('Inquiry', id);
   },
   async count(opts = {}) {
@@ -317,7 +317,7 @@ const payments: PaymentRepository = {
     return paginated(toEntities<Payment>(items), total, page, limit);
   },
   async update(id, data) {
-    const doc = await PaymentModel.findByIdAndUpdate(id, { $set: data }, { new: true }).lean();
+    const doc = await PaymentModel.findByIdAndUpdate(id, { $set: data }, { returnDocument: 'after' }).lean();
     return toEntity<Payment>(doc) ?? notFound('Payment', id);
   },
   async stats() {

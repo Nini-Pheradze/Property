@@ -54,7 +54,7 @@ export const register = async (req: Request, res: Response) => {
     verificationExpires: verification.expires,
   });
 
-  await sendSafely(() => sendVerificationEmail(user.email, user.name, verification.raw));
+  sendSafely(() => sendVerificationEmail(user.email, user.name, verification.raw));
 
   // რეგისტრაციისთანავე შედის, მაგრამ განცხადების დასამატებლად ელ-ფოსტა უნდა დაადასტუროს
   res.status(201).json({ token: signToken(user.id), user: toPublicUser(user) });
@@ -179,7 +179,7 @@ export const forgotPassword = async (req: Request, res: Response) => {
   if (user && !user.isBlocked) {
     const reset = createOneTimeToken(HOUR);
     await db.users.update(user.id, { resetToken: reset.hash, resetExpires: reset.expires });
-    await sendSafely(() => sendResetPasswordEmail(user.email, user.name, reset.raw));
+    sendSafely(() => sendResetPasswordEmail(user.email, user.name, reset.raw));
   }
 
   // ყოველთვის ერთი და იგივე პასუხი - ასე ვერავინ გაიგებს, რომელი ელ-ფოსტაა დარეგისტრირებული
@@ -231,7 +231,7 @@ export const enableTwoFactor = async (req: Request, res: Response) => {
     twoFactorSecret: me.twoFactorTempSecret,
     twoFactorTempSecret: null,
   });
-  await sendSafely(() => sendTwoFactorChangedEmail(user.email, user.name, true));
+  sendSafely(() => sendTwoFactorChangedEmail(user.email, user.name, true));
 
   res.json({ message: '2FA ჩაირთო', user: toPublicUser(user) });
 };
@@ -249,7 +249,7 @@ export const disableTwoFactor = async (req: Request, res: Response) => {
     twoFactorSecret: null,
     twoFactorTempSecret: null,
   });
-  await sendSafely(() => sendTwoFactorChangedEmail(user.email, user.name, false));
+  sendSafely(() => sendTwoFactorChangedEmail(user.email, user.name, false));
 
   res.json({ message: '2FA გაითიშა', user: toPublicUser(user) });
 };

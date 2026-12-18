@@ -1,21 +1,26 @@
 'use client';
 
-import { Crown, Eye, LayoutGrid, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { CreditCard, Crown, Eye, LayoutGrid, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import RequireAuth from '@/components/RequireAuth';
+import DashboardShell from '@/components/dashboard/DashboardShell';
 import { EmptyState, Modal, PageLoader, SafeImage, Spinner, VipBadge } from '@/components/ui';
 import { useApp } from '@/context/AppContext';
 import { api, getErrorMessage } from '@/lib/api';
 import { cn, formatDate, formatPrice, priceSuffix, timeAgo } from '@/lib/format';
 import type { Paginated, Property, VipLevel } from '@/lib/types';
+import { startListingPayment, startVipPayment } from '@/lib/payments';
+import { useAuth } from '@/context/AuthContext';
 
 const VIP_OPTIONS: Exclude<VipLevel, 'none'>[] = ['vip', 'vip_plus', 'super_vip'];
 const VIP_COLORS = { vip: 'border-vip', vip_plus: 'border-vip-plus', super_vip: 'border-super-vip' };
 
 function VipModal({ property, onClose, onSaved }: { property: Property; onClose: () => void; onSaved: (p: Property) => void }) {
   const { meta } = useApp();
+  const { user } = useAuth();
+  // გადახდები ჩართულია -> Stripe; გამორთულია (ან ადმინია) -> პირდაპირ ირთვება
+  const paid = Boolean(meta?.payments.enabled) && user?.role !== 'admin';
   const [level, setLevel] = useState<Exclude<VipLevel, 'none'>>('vip');
   const [days, setDays] = useState(7);
   const [saving, setSaving] = useState(false);
@@ -23,6 +28,10 @@ function VipModal({ property, onClose, onSaved }: { property: Property; onClose:
   const save = async (lvl: VipLevel) => {
     setSaving(true);
     try {
+      if (paid && lvl !== 'none') {
+        await startVipPayment(property.id, lvl, days);
+        return;
+      }
       const res = await api.patch<{ property: Property }>(`/properties/${property.id}/vip`, { level: lvl, days });
       onSaved(res.data.property);
       toast.success(lvl === 'none' ? 'VIP გაითიშა' : `${meta?.vipLevels[lvl]} ჩაირთო ${days} დღით`);
@@ -68,18 +77,19 @@ function VipModal({ property, onClose, onSaved }: { property: Property; onClose:
       </div>
 
       <div className="mt-5 flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3">
-        <span className="text-sm text-muted">ჯამი (სადემონსტრაციო)</span>
+        <span className="text-sm text-muted">{paid ? 'გადასახდელი' : 'ჯამი (სადემონსტრაციო)'}</span>
         <span className="text-lg font-extrabold">{price} ₾</span>
       </div>
 
       <div className="mt-5 flex gap-2">
-        {property.vipLevel !== 'none' && (
+        {property.vipLevel !== 'none' && !paid && (
           <button onClick={() => save('none')} disabled={saving} className="btn-outline">
             გათიშვა
           </button>
         )}
         <button onClick={() => save(level)} disabled={saving} className="btn-primary flex-1">
-          {saving ? <Spinner className="h-5 w-5 text-white" /> : <Crown size={18} />} ჩართვა
+          {saving ? <Spinner className="h-5 w-5 text-white" /> : <Crown size={18} />}{' '}
+          {paid ? `გადახდა ${price} ₾` : 'ჩართვა'}
         </button>
       </div>
     </Modal>
@@ -92,6 +102,16 @@ function MyPropertiesList() {
   const [vipFor, setVipFor] = useState<Property | null>(null);
   const [deleteFor, setDeleteFor] = useState<Property | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+
+  const pay = async (p: Property) => {
+    setBusy(p.id);
+    try {
+      await startListingPayment(p.id);
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+      setBusy(null);
+    }
+  };
 
   const load = useCallback(() => {
     api
@@ -135,7 +155,7 @@ function MyPropertiesList() {
   if (!items) return <PageLoader />;
 
   return (
-    <div className="container-page py-8">
+    <div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold sm:text-3xl">ჩემი განცხადებები</h1>
@@ -164,6 +184,11 @@ function MyPropertiesList() {
               <Link href={`/properties/${p.id}`} className="relative shrink-0">
                 <SafeImage src={p.images[0]} alt={p.title} className="aspect-[4/3] w-full rounded-xl sm:h-24 sm:w-32" />
                 <VipBadge level={p.vipLevel} className="absolute left-2 top-2" />
+                {p.listingStatus === 'pending_payment' && (
+                  <span className="absolute inset-x-2 bottom-2 rounded-md bg-amber-500 py-0.5 text-center text-[11px] font-bold text-white">
+                    გადასახდელი
+                  </span>
+                )}
               </Link>
 
               <div className="min-w-0 flex-1">
@@ -184,12 +209,20 @@ function MyPropertiesList() {
               </div>
 
               <div className="flex flex-wrap gap-2">
-                <button onClick={() => bump(p)} disabled={busy === p.id} className="btn-outline px-3" title="სიის თავში აწევა">
-                  <RefreshCw size={16} className={busy === p.id ? 'animate-spin' : ''} /> განახლება
-                </button>
-                <button onClick={() => setVipFor(p)} className="btn-outline px-3 text-amber-600">
-                  <Crown size={16} /> VIP
-                </button>
+                {p.listingStatus === 'pending_payment' ? (
+                  <button onClick={() => pay(p)} disabled={busy === p.id} className="btn-primary px-3">
+                    <CreditCard size={16} /> გადახდა და გამოქვეყნება
+                  </button>
+                ) : (
+                  <>
+                    <button onClick={() => bump(p)} disabled={busy === p.id} className="btn-outline px-3" title="სიის თავში აწევა">
+                      <RefreshCw size={16} className={busy === p.id ? 'animate-spin' : ''} /> განახლება
+                    </button>
+                    <button onClick={() => setVipFor(p)} className="btn-outline px-3 text-amber-600">
+                      <Crown size={16} /> VIP
+                    </button>
+                  </>
+                )}
                 <Link href={`/my-properties/${p.id}/edit`} className="btn-outline px-3" title="რედაქტირება">
                   <Pencil size={16} />
                 </Link>
@@ -227,8 +260,8 @@ function MyPropertiesList() {
 
 export default function MyPropertiesPage() {
   return (
-    <RequireAuth>
+    <DashboardShell>
       <MyPropertiesList />
-    </RequireAuth>
+    </DashboardShell>
   );
 }

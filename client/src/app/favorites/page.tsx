@@ -4,7 +4,7 @@ import { Heart } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { PropertyGrid } from '@/components/property/PropertyCard';
-import RequireAuth from '@/components/RequireAuth';
+import DashboardShell from '@/components/dashboard/DashboardShell';
 import { EmptyState } from '@/components/ui';
 import { useApp } from '@/context/AppContext';
 import { api } from '@/lib/api';
@@ -25,7 +25,7 @@ function FavoritesList() {
   const visible = items?.filter((p) => favoriteIds.has(p.id)) ?? [];
 
   return (
-    <div className="container-page py-8">
+    <div>
       <h1 className="mb-6 text-2xl font-extrabold sm:text-3xl">რჩეულები</h1>
       {items && visible.length === 0 ? (
         <EmptyState
@@ -39,7 +39,7 @@ function FavoritesList() {
           }
         />
       ) : (
-        <PropertyGrid items={visible} loading={!items} />
+        <PropertyGrid items={visible} loading={!items} cols={3} />
       )}
     </div>
   );
@@ -47,8 +47,8 @@ function FavoritesList() {
 
 export default function FavoritesPage() {
   return (
-    <RequireAuth>
+    <DashboardShell>
       <FavoritesList />
-    </RequireAuth>
+    </DashboardShell>
   );
 }

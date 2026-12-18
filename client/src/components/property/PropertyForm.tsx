@@ -23,6 +23,7 @@ import { api, getErrorMessage } from '@/lib/api';
 import { cn } from '@/lib/format';
 import type { Property, PropertyInput, PropertyType } from '@/lib/types';
 import ImageUploader from './ImageUploader';
+import { startListingPayment } from '@/lib/payments';
 
 const LocationPicker = dynamic(() => import('./LocationPicker'), {
   ssr: false,
@@ -76,6 +77,14 @@ function emptyInput(name = '', phone = ''): PropertyInput {
     contactName: name,
     contactPhone: phone,
   };
+}
+
+/** ქართული "-ში": თბილისი -> თბილისში, ვაკე -> ვაკეში, ძველი ბათუმი -> ძველ ბათუმში */
+function locative(place: string): string {
+  // ბოლო "ი" იკვეცება (ძველი ბათუმი -> ძველ ბათუმში)
+  const words = place.trim().split(' ').map((w) => (w.endsWith('ი') ? w.slice(0, -1) : w));
+  words[words.length - 1] += 'ში';
+  return words.join(' ');
 }
 
 /** რიცხვის ველი: ცარიელი -> null */
@@ -153,7 +162,7 @@ export default function PropertyForm({ initial, propertyId }: { initial?: Proper
       meta.dealTypes[form.dealType],
       form.rooms && showRooms ? `${form.rooms} ოთახიანი` : '',
       meta.propertyTypes[form.propertyType].toLowerCase(),
-      form.district ? `${form.district}ში` : form.city ? `${form.city}ში` : '',
+      form.district ? locative(form.district) : form.city ? locative(form.city) : '',
     ];
     set('title', parts.filter(Boolean).join(' '));
   };
@@ -167,8 +176,22 @@ export default function PropertyForm({ initial, propertyId }: { initial?: Proper
       const res = isEdit
         ? await api.patch<{ property: Property }>(`/properties/${propertyId}`, body)
         : await api.post<{ property: Property }>('/properties', body);
+      const created = res.data.property;
+
+      // გამოქვეყნება ფასიანია -> Stripe-ის გადახდის გვერდზე გადავდივართ
+      if (!isEdit && created.listingStatus === 'pending_payment') {
+        toast.success('განცხადება შენახულია - გადადიხარ გადახდის გვერდზე...');
+        try {
+          await startListingPayment(created.id);
+        } catch (err) {
+          toast.error(getErrorMessage(err));
+          router.push('/my-properties');
+        }
+        return;
+      }
+
       toast.success(isEdit ? 'ცვლილებები შენახულია' : 'განცხადება დაემატა!');
-      router.push(`/properties/${res.data.property.id}`);
+      router.push(`/properties/${created.id}`);
     } catch (err) {
       toast.error(getErrorMessage(err));
     } finally {
@@ -413,6 +436,12 @@ export default function PropertyForm({ initial, propertyId }: { initial?: Proper
         {/* 5. ფასი და კონტაქტი */}
         {step === 4 && (
           <div className="space-y-6">
+            {!isEdit && meta?.payments.enabled && meta.payments.listingFee > 0 && user?.role !== 'admin' && (
+              <div className="rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-800">
+                განცხადების გამოქვეყნების საფასური: <b>{meta.payments.listingFee} ₾</b>. „გამოქვეყნებაზე“ დაჭერის შემდეგ
+                გადახვალ Stripe-ის უსაფრთხო გადახდის გვერდზე.
+              </div>
+            )}
             <div>
               <span className="label">ფასი *</span>
               <div className="flex gap-2">
@@ -478,7 +507,11 @@ export default function PropertyForm({ initial, propertyId }: { initial?: Proper
           ) : (
             <button type="button" onClick={submit} disabled={saving} className="btn-primary px-6">
               {saving ? <Spinner className="h-5 w-5 text-white" /> : <Check size={18} />}
-              {isEdit ? 'შენახვა' : 'გამოქვეყნება'}
+              {isEdit
+                ? 'შენახვა'
+                : meta?.payments.enabled && meta.payments.listingFee > 0 && user?.role !== 'admin'
+                  ? `გადახდა (${meta.payments.listingFee} ₾) და გამოქვეყნება`
+                  : 'გამოქვეყნება'}
             </button>
           )}
         </div>

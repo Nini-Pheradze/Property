@@ -1,6 +1,6 @@
 'use client';
 
-import { Ban, Building2, CircleCheck, Crown, Eye, Heart, Search, Shield, Trash2, Users } from 'lucide-react';
+import { BadgeCheck, Ban, Building2, CircleCheck, Crown, Eye, Inbox, Search, Shield, Trash2, Users } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
@@ -10,10 +10,15 @@ import { useApp } from '@/context/AppContext';
 import { useAuth } from '@/context/AuthContext';
 import { api, getErrorMessage, toQuery } from '@/lib/api';
 import { cn, formatDate, formatPrice } from '@/lib/format';
-import type { DealType, Paginated, Property, User, VipLevel } from '@/lib/types';
+import type { DealType, Paginated, Payment, Property, User, VipLevel } from '@/lib/types';
+import { formatAmount } from '@/lib/payments';
+import { PAYMENT_STATUS, paymentTitle } from '@/app/dashboard/payments/PaymentsView';
 
 interface Stats {
   users: number;
+  accountTypes: Record<'buyer' | 'owner' | 'agent', number>;
+  inquiries: number;
+  pendingAgents: number;
   favorites: number;
   properties: {
     total: number;
@@ -158,22 +163,34 @@ function PropertiesTab() {
   );
 }
 
-function UsersTab() {
+const USER_FILTERS = [
+  { key: 'all', label: 'ყველა', params: {} },
+  { key: 'owner', label: 'მესაკუთრეები', params: { accountType: 'owner' } },
+  { key: 'agent', label: 'აგენტები', params: { accountType: 'agent' } },
+  { key: 'pending', label: 'დასადასტურებელი აგენტები', params: { accountType: 'agent', pending: '1' } },
+  { key: 'buyer', label: 'მყიდველები', params: { accountType: 'buyer' } },
+] as const;
+
+function UsersTab({ initialFilter = 'all' }: { initialFilter?: (typeof USER_FILTERS)[number]['key'] }) {
   const { user: me } = useAuth();
+  const { meta } = useApp();
   const [q, setQ] = useState('');
+  const [filter, setFilter] = useState(initialFilter);
   const [query, setQuery] = useState({ q: '', page: 1 });
   const [data, setData] = useState<Paginated<User> | null>(null);
 
   const load = useCallback(() => {
     api
-      .get<Paginated<User>>(`/admin/users?${toQuery(query)}`)
+      .get<Paginated<User>>(
+        `/admin/users?${toQuery({ ...query, ...USER_FILTERS.find((f) => f.key === filter)!.params })}`,
+      )
       .then((res) => setData(res.data))
       .catch((err) => toast.error(getErrorMessage(err)));
-  }, [query]);
+  }, [query, filter]);
 
   useEffect(load, [load]);
 
-  const update = async (u: User, changes: Partial<Pick<User, 'isBlocked' | 'role'>>) => {
+  const update = async (u: User, changes: Partial<Pick<User, 'isBlocked' | 'role' | 'agentVerified'>>) => {
     try {
       await api.patch(`/admin/users/${u.id}`, changes);
       toast.success('მომხმარებელი განახლდა');
@@ -196,6 +213,21 @@ function UsersTab() {
         <input className="input pl-10" placeholder="სახელი, ელ-ფოსტა, ტელეფონი..." value={q} onChange={(e) => setQ(e.target.value)} />
       </form>
 
+      <div className="mb-4 flex flex-wrap gap-2">
+        {USER_FILTERS.map((f) => (
+          <button
+            key={f.key}
+            onClick={() => {
+              setFilter(f.key);
+              setQuery((prev) => ({ ...prev, page: 1 }));
+            }}
+            className={cn('chip py-1.5', filter === f.key && 'chip-active')}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
+
       {!data ? (
         <div className="grid h-40 place-items-center">
           <Spinner />
@@ -207,7 +239,7 @@ function UsersTab() {
               <tr>
                 <th className="px-4 py-3">მომხმარებელი</th>
                 <th className="px-4 py-3">ტელეფონი</th>
-                <th className="px-4 py-3">როლი</th>
+                <th className="px-4 py-3">ტიპი / როლი</th>
                 <th className="px-4 py-3">სტატუსი</th>
                 <th className="px-4 py-3" />
               </tr>
@@ -227,8 +259,13 @@ function UsersTab() {
                         u.role === 'admin' ? 'bg-brand-50 text-brand-700' : 'bg-slate-100 text-slate-600',
                       )}
                     >
-                      {u.role === 'admin' ? 'ადმინი' : 'მომხმარებელი'}
+                      {u.role === 'admin' ? 'ადმინი' : meta?.accountTypes[u.accountType] ?? u.accountType}
                     </span>
+                    {u.accountType === 'agent' && (
+                      <p className="mt-1 text-xs text-muted">
+                        {u.agencyName || '—'} · {u.licenseNumber || 'ლიცენზიის გარეშე'}
+                      </p>
+                    )}
                   </td>
                   <td className="px-4 py-3">
                     {u.isBlocked ? (
@@ -244,6 +281,17 @@ function UsersTab() {
                   <td className="px-4 py-3 text-right">
                     {u.id !== me?.id && (
                       <div className="flex justify-end gap-2">
+                        {u.accountType === 'agent' && (
+                          <button
+                            onClick={() => update(u, { agentVerified: !u.agentVerified })}
+                            className={cn(
+                              'btn px-3 py-1.5 text-xs',
+                              u.agentVerified ? 'bg-slate-100 text-slate-600' : 'bg-brand-600 text-white hover:bg-brand-700',
+                            )}
+                          >
+                            <BadgeCheck size={14} /> {u.agentVerified ? 'დადასტურების გაუქმება' : 'აგენტის დადასტურება'}
+                          </button>
+                        )}
                         <button
                           onClick={() => update(u, { role: u.role === 'admin' ? 'user' : 'admin' })}
                           className="btn-outline px-3 py-1.5 text-xs"
@@ -270,10 +318,92 @@ function UsersTab() {
   );
 }
 
+function PaymentsTab() {
+  const { meta } = useApp();
+  const [page, setPage] = useState(1);
+  const [data, setData] = useState<
+    (Paginated<Payment> & { stats: { paidCount: number; revenue: number; byType: { listing: number; vip: number } } }) | null
+  >(null);
+
+  useEffect(() => {
+    api.get(`/admin/payments?page=${page}`).then((res) => setData(res.data));
+  }, [page]);
+
+  if (!data) {
+    return (
+      <div className="grid h-40 place-items-center">
+        <Spinner />
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <div className="mb-4 grid gap-4 sm:grid-cols-3">
+        <div className="card p-5">
+          <p className="text-sm text-muted">შემოსავალი სულ</p>
+          <p className="text-2xl font-extrabold">{formatAmount(data.stats.revenue)}</p>
+        </div>
+        <div className="card p-5">
+          <p className="text-sm text-muted">გამოქვეყნების საფასური</p>
+          <p className="text-2xl font-extrabold">{formatAmount(data.stats.byType.listing)}</p>
+        </div>
+        <div className="card p-5">
+          <p className="text-sm text-muted">VIP</p>
+          <p className="text-2xl font-extrabold">{formatAmount(data.stats.byType.vip)}</p>
+        </div>
+      </div>
+      <div className="card overflow-x-auto">
+        <table className="w-full min-w-[760px] text-sm">
+          <thead className="border-b border-line bg-slate-50 text-left text-xs uppercase text-muted">
+            <tr>
+              <th className="px-4 py-3">მომხმარებელი</th>
+              <th className="px-4 py-3">სერვისი</th>
+              <th className="px-4 py-3">თანხა</th>
+              <th className="px-4 py-3">სტატუსი</th>
+              <th className="px-4 py-3">თარიღი</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {data.items.map((p) => (
+              <tr key={p.id}>
+                <td className="px-4 py-3">
+                  <p className="font-semibold">{p.user?.name ?? '—'}</p>
+                  <p className="text-xs text-muted">{p.user?.email}</p>
+                </td>
+                <td className="px-4 py-3">
+                  <p>{paymentTitle(p, meta?.vipLevels)}</p>
+                  <p className="line-clamp-1 text-xs text-muted">{p.property?.title ?? 'წაშლილი განცხადება'}</p>
+                </td>
+                <td className="px-4 py-3 font-semibold">{formatAmount(p.amount, p.currency)}</td>
+                <td className="px-4 py-3">
+                  <span className={cn('inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold', PAYMENT_STATUS[p.status].className)}>
+                    {PAYMENT_STATUS[p.status].label}
+                  </span>
+                </td>
+                <td className="px-4 py-3 text-muted">{formatDate(p.paidAt ?? p.createdAt)}</td>
+              </tr>
+            ))}
+            {data.items.length === 0 && (
+              <tr>
+                <td colSpan={5} className="px-4 py-10 text-center text-muted">
+                  გადახდები ჯერ არ არის
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+      <Pagination page={page} pages={data.pages} onChange={setPage} />
+    </div>
+  );
+}
+
 function AdminDashboard() {
   const { meta } = useApp();
   const [stats, setStats] = useState<Stats | null>(null);
-  const [tab, setTab] = useState<'properties' | 'users'>('properties');
+  const [tab, setTab] = useState<'properties' | 'users' | 'payments'>('properties');
+  const [userFilter, setUserFilter] = useState<'all' | 'pending'>('all');
 
   useEffect(() => {
     api
@@ -292,9 +422,14 @@ function AdminDashboard() {
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <StatCard icon={<Building2 size={22} />} label="განცხადებები" value={stats.properties.total} color="bg-brand-600" />
-            <StatCard icon={<Users size={22} />} label="მომხმარებლები" value={stats.users} color="bg-emerald-500" />
+            <StatCard
+              icon={<Users size={22} />}
+              label={`მომხმარებლები (${stats.accountTypes.owner} მეს. · ${stats.accountTypes.agent} აგ.)`}
+              value={stats.users}
+              color="bg-emerald-500"
+            />
             <StatCard icon={<Eye size={22} />} label="ნახვები" value={stats.properties.totalViews} color="bg-amber-500" />
-            <StatCard icon={<Heart size={22} />} label="რჩეულებში" value={stats.favorites} color="bg-rose-500" />
+            <StatCard icon={<Inbox size={22} />} label="მოთხოვნები" value={stats.inquiries} color="bg-rose-500" />
           </div>
 
           <div className="mt-4 grid gap-4 md:grid-cols-2">
@@ -332,16 +467,35 @@ function AdminDashboard() {
         </>
       )}
 
+      {stats && stats.pendingAgents > 0 && (
+        <button
+          onClick={() => {
+            setUserFilter('pending');
+            setTab('users');
+          }}
+          className="mt-4 flex w-full items-center justify-between rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-left text-amber-900"
+        >
+          <span className="flex items-center gap-2 font-semibold">
+            <BadgeCheck size={18} /> {stats.pendingAgents} აგენტი ელოდება დადასტურებას
+          </span>
+          <span className="text-sm underline">ნახვა</span>
+        </button>
+      )}
+
       <div className="mb-4 mt-8 flex gap-1 border-b border-line">
         {(
           [
             ['properties', 'განცხადებები'],
             ['users', 'მომხმარებლები'],
+            ['payments', 'გადახდები'],
           ] as const
         ).map(([k, label]) => (
           <button
             key={k}
-            onClick={() => setTab(k)}
+            onClick={() => {
+              setTab(k);
+              setUserFilter('all');
+            }}
             className={cn(
               '-mb-px border-b-2 px-4 pb-3 text-sm font-semibold',
               tab === k ? 'border-brand-600 text-brand-700' : 'border-transparent text-muted hover:text-ink',
@@ -352,7 +506,9 @@ function AdminDashboard() {
         ))}
       </div>
 
-      {tab === 'properties' ? <PropertiesTab /> : <UsersTab />}
+      {tab === 'properties' && <PropertiesTab />}
+      {tab === 'users' && <UsersTab key={userFilter} initialFilter={userFilter} />}
+      {tab === 'payments' && <PaymentsTab />}
     </div>
   );
 }

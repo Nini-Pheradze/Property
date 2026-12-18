@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronDown, Heart, LayoutGrid, LogOut, Menu, Plus, Shield, UserRound, X } from 'lucide-react';
+import { ChevronDown, Heart, LayoutDashboard, LayoutGrid, LogOut, Menu, Plus, Shield, UserRound, X } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -14,6 +14,7 @@ const NAV = [
   { href: '/properties?dealType=rent', label: 'ქირავდება' },
   { href: '/properties?dealType=daily', label: 'დღიურად' },
   { href: '/properties?propertyType=commercial', label: 'კომერციული' },
+  { href: '/agents', label: 'აგენტები' },
 ];
 
 function CurrencySwitch() {
@@ -60,9 +61,13 @@ function UserMenu() {
         onClick={() => setOpen((o) => !o)}
         className="flex items-center gap-2 rounded-full border border-line bg-white py-1 pl-1 pr-3 text-sm font-medium hover:border-slate-300"
       >
-        <span className="grid h-8 w-8 place-items-center rounded-full bg-brand-100 font-bold text-brand-700">
-          {user.name.charAt(0).toUpperCase()}
-        </span>
+        {user.avatar ? (
+          <img src={user.avatar} alt="" referrerPolicy="no-referrer" className="h-8 w-8 rounded-full object-cover" />
+        ) : (
+          <span className="grid h-8 w-8 place-items-center rounded-full bg-brand-100 font-bold text-brand-700">
+            {user.name.charAt(0).toUpperCase()}
+          </span>
+        )}
         <span className="hidden max-w-28 truncate lg:block">{user.name}</span>
         <ChevronDown size={16} className="text-slate-400" />
       </button>
@@ -74,9 +79,14 @@ function UserMenu() {
             <p className="truncate text-xs text-muted">{user.email}</p>
           </div>
           <div className="pt-1" onClick={() => setOpen(false)}>
-            <Link href="/my-properties" className={item}>
-              <LayoutGrid size={16} /> ჩემი განცხადებები
+            <Link href="/dashboard" className={item}>
+              <LayoutDashboard size={16} /> პანელი
             </Link>
+            {(user.accountType !== 'buyer' || user.role === 'admin') && (
+              <Link href="/my-properties" className={item}>
+                <LayoutGrid size={16} /> ჩემი განცხადებები
+              </Link>
+            )}
             <Link href="/favorites" className={item}>
               <Heart size={16} /> რჩეულები
             </Link>
@@ -154,7 +164,10 @@ export default function Header() {
             ))}
 
           <Link href="/add" className="btn-primary hidden sm:inline-flex">
-            <Plus size={18} /> განცხადების დამატება
+            <Plus size={18} />
+            <span>
+              <span className="hidden xl:inline">განცხადების </span>დამატება
+            </span>
           </Link>
 
           <button

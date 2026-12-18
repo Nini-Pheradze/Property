@@ -1,6 +1,8 @@
 // ტიპები - ემთხვევა სერვერის src/data/types.ts-ს
 
 export type Role = 'user' | 'admin';
+export type AccountType = 'buyer' | 'owner' | 'agent';
+export type InquiryStatus = 'new' | 'read' | 'closed';
 export type DealType = 'sale' | 'rent' | 'daily' | 'pledge';
 export type PropertyType = 'apartment' | 'house' | 'cottage' | 'land' | 'commercial' | 'hotel';
 export type BuildStatus = 'new_building' | 'old_building' | 'under_construction';
@@ -21,7 +23,17 @@ export interface User {
   email: string;
   phone: string;
   role: Role;
+  accountType: AccountType;
   isBlocked: boolean;
+  avatar: string | null;
+  agencyName: string | null;
+  licenseNumber: string | null;
+  bio: string | null;
+  agentVerified: boolean;
+  /** false - Google-ით რეგისტრირებულს პაროლი ჯერ არ დაუყენებია */
+  hasPassword: boolean;
+  emailVerified: boolean;
+  twoFactorEnabled: boolean;
   createdAt: string;
 }
 
@@ -51,6 +63,7 @@ export interface Property {
   totalFloors: number | null;
   amenities: string[];
   images: string[];
+  listingStatus: 'pending_payment' | 'active';
   vipLevel: VipLevel;
   vipUntil: string | null;
   views: number;
@@ -61,7 +74,15 @@ export interface Property {
   createdAt: string;
   updatedAt: string;
   isFavorite: boolean;
-  owner?: { id: string; name: string; createdAt: string } | null;
+  owner?: {
+    id: string;
+    name: string;
+    avatar: string | null;
+    accountType: AccountType;
+    agencyName: string | null;
+    agentVerified: boolean;
+    createdAt: string;
+  } | null;
 }
 
 export interface Paginated<T> {
@@ -72,7 +93,25 @@ export interface Paginated<T> {
   limit: number;
 }
 
+export interface Inquiry {
+  id: string;
+  propertyId: string;
+  recipientId: string;
+  senderId: string | null;
+  name: string;
+  email: string;
+  phone: string;
+  message: string;
+  status: InquiryStatus;
+  createdAt: string;
+  property: { id: string; title: string; image: string | null; city: string } | null;
+}
+
+/** აგენტის საჯარო პროფილი */
+export type Agent = Omit<User, 'email'> & { listings?: number };
+
 export interface Meta {
+  accountTypes: Record<AccountType, string>;
   dealTypes: Record<DealType, string>;
   propertyTypes: Record<PropertyType, string>;
   statuses: Record<BuildStatus, string>;
@@ -83,6 +122,24 @@ export interface Meta {
   sortOptions: Record<SortOption, string>;
   cities: Record<string, string[]>;
   usdToGel: number;
+  payments: { enabled: boolean; listingFee: number; currency: string };
+}
+
+export interface Payment {
+  id: string;
+  userId: string;
+  propertyId: string;
+  type: 'listing' | 'vip';
+  vipLevel: VipLevel | null;
+  days: number | null;
+  /** თეთრებში */
+  amount: number;
+  currency: string;
+  status: 'pending' | 'paid' | 'failed';
+  createdAt: string;
+  paidAt: string | null;
+  property: { id: string; title: string } | null;
+  user?: { id: string; name: string; email: string } | null;
 }
 
 /** განცხადების დამატების/რედაქტირების ფორმის მონაცემები */

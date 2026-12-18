@@ -37,6 +37,7 @@ data/
 | `MONGO_URI` | MongoDB | `data/db.json` |
 | `GOOGLE_CLIENT_ID` | Google-ით შესვლა | ღილაკი არ ჩანს |
 | `SMTP_*` | წერილები (დადასტურება, პაროლის აღდგენა, მოთხოვნები) | წერილი ტერმინალში იბეჭდება |
+| `BREVO_API_KEY` | წერილები HTTP API-ით (Render-ისთვის, სადაც SMTP დაბლოკილია) | SMTP / ტერმინალი |
 | `STRIPE_SECRET_KEY` | გადახდები (გამოქვეყნება + VIP) | ყველაფერი უფასოა |
 | `STRIPE_WEBHOOK_SECRET` | Stripe webhook (Render-ზე) | გადახდა მოწმდება redirect-ის შემდეგ |
 | `LISTING_FEE` | გამოქვეყნების ფასი ლარში | 5 |

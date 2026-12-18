@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  BadgeCheck,
   Bath,
   BedDouble,
   Building2,
@@ -31,6 +32,7 @@ import { api } from '@/lib/api';
 import { cn, formatDate, formatPerSqm, formatPrice, priceSuffix, shortId, timeAgo } from '@/lib/format';
 import type { Property } from '@/lib/types';
 import Gallery from './Gallery';
+import InquiryForm from './InquiryForm';
 import { PropertyGrid } from './PropertyCard';
 
 const MapView = dynamic(() => import('./MapView'), {
@@ -252,12 +254,25 @@ export default function PropertyDetail() {
             </div>
 
             <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3">
-              <span className="grid h-11 w-11 place-items-center rounded-full bg-brand-100 text-lg font-bold text-brand-700">
-                {p.contactName.charAt(0)}
-              </span>
-              <div>
-                <p className="font-semibold">{p.contactName}</p>
-                <p className="text-xs text-muted">განახლდა {timeAgo(p.bumpedAt)}</p>
+              {p.owner?.avatar ? (
+                <img src={p.owner.avatar} alt="" referrerPolicy="no-referrer" className="h-11 w-11 rounded-full object-cover" />
+              ) : (
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-100 text-lg font-bold text-brand-700">
+                  {p.contactName.charAt(0)}
+                </span>
+              )}
+              <div className="min-w-0">
+                <p className="flex items-center gap-1 font-semibold">
+                  {p.contactName}
+                  {p.owner?.agentVerified && <BadgeCheck size={16} className="shrink-0 text-brand-600" />}
+                </p>
+                {p.owner?.accountType === 'agent' ? (
+                  <Link href={`/agents/${p.owner.id}`} className="text-xs font-medium text-brand-600 hover:underline">
+                    აგენტი{p.owner.agencyName ? ` · ${p.owner.agencyName}` : ''} →
+                  </Link>
+                ) : (
+                  <p className="text-xs text-muted">მესაკუთრე · განახლდა {timeAgo(p.bumpedAt)}</p>
+                )}
               </div>
             </div>
 
@@ -281,10 +296,14 @@ export default function PropertyDetail() {
               </button>
             </div>
 
-            {isOwner && (
+            {isOwner ? (
               <Link href={`/my-properties/${p.id}/edit`} className="btn-ghost w-full border border-dashed border-line">
                 <Pencil size={16} /> რედაქტირება
               </Link>
+            ) : (
+              <div className="border-t border-line pt-4">
+                <InquiryForm propertyId={p.id} title={p.title} />
+              </div>
             )}
           </div>
         </aside>

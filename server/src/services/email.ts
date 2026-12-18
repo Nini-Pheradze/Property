@@ -6,18 +6,50 @@
 import nodemailer, { type Transporter } from 'nodemailer';
 import { env } from '../config/env';
 
-const configured = Boolean(env.smtp.host && env.smtp.user && env.smtp.pass);
+const smtpConfigured = Boolean(env.smtp.host && env.smtp.user && env.smtp.pass);
 
-const transporter: Transporter | null = configured
-  ? nodemailer.createTransport({
-      host: env.smtp.host,
-      port: env.smtp.port,
-      secure: env.smtp.port === 465,
-      auth: { user: env.smtp.user, pass: env.smtp.pass },
-    })
-  : null;
+export const emailMode: 'brevo' | 'smtp' | 'console' = env.brevoApiKey
+  ? 'brevo'
+  : smtpConfigured
+    ? 'smtp'
+    : 'console';
 
-export const emailMode = configured ? 'smtp' : 'console';
+const transporter: Transporter | null =
+  emailMode === 'smtp'
+    ? nodemailer.createTransport({
+        host: env.smtp.host,
+        port: env.smtp.port,
+        secure: env.smtp.port === 465,
+        auth: { user: env.smtp.user, pass: env.smtp.pass },
+        // დაბლოკილ პორტზე მოთხოვნა 2 წუთი არ უნდა ელოდოს
+        connectionTimeout: 10_000,
+        greetingTimeout: 10_000,
+        socketTimeout: 15_000,
+      })
+    : null;
+
+/** "Property <x@gmail.com>" -> { name, email } */
+function parseFrom(from: string) {
+  const match = from.match(/^\s*(.*?)\s*<([^>]+)>\s*$/);
+  if (match) return { name: match[1] || 'Property', email: match[2] };
+  return { name: 'Property', email: from.trim() };
+}
+
+async function sendWithBrevo(mail: Mail) {
+  const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: { 'api-key': env.brevoApiKey, 'content-type': 'application/json', accept: 'application/json' },
+    body: JSON.stringify({
+      sender: parseFrom(env.smtp.from),
+      to: [{ email: mail.to }],
+      subject: `${mail.subject} | Property`,
+      htmlContent: renderHtml(mail),
+      textContent: mail.button ? `${mail.text}\n\n${mail.button.url}` : mail.text,
+    }),
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!res.ok) throw new Error(`Brevo ${res.status}: ${await res.text()}`);
+}
 
 interface Mail {
   to: string;
@@ -45,6 +77,7 @@ function renderHtml({ subject, text, button }: Mail): string {
 }
 
 export async function sendEmail(mail: Mail): Promise<void> {
+  if (emailMode === 'brevo') return sendWithBrevo(mail);
   if (!transporter) {
     console.log(
       [
@@ -116,11 +149,10 @@ export function sendInquiryEmail(
   });
 }
 
-/** წერილის შეცდომამ (მაგ. Gmail დროებით მიუწვდომელია) მთავარი მოქმედება არ უნდა ჩააგდოს */
-export async function sendSafely(send: () => Promise<void>) {
-  try {
-    await send();
-  } catch (err) {
-    console.error('📧 წერილის გაგზავნა ვერ მოხერხდა:', (err as Error).message);
-  }
+/**
+ * წერილი ფონურად იგზავნება: მომხმარებელი პასუხს წერილის გაგზავნას არ ელოდება,
+ * შეცდომა კი (მაგ. Gmail მიუწვდომელია) მთავარ მოქმედებას არ ჩააგდებს.
+ */
+export function sendSafely(send: () => Promise<void>): void {
+  send().catch((err) => console.error('📧 წერილის გაგზავნა ვერ მოხერხდა:', (err as Error).message));
 }

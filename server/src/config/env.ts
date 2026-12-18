@@ -13,6 +13,8 @@ export const env = {
   /** Google Cloud Console -> Credentials -> OAuth Client ID (Web application) */
   googleClientId: process.env.GOOGLE_CLIENT_ID || '',
   /** ელ-ფოსტის გაგზავნა (Gmail: smtp.gmail.com, 465, App Password). ცარიელი - წერილი ტერმინალში დაიბეჭდება */
+  /** Brevo HTTP API (Render-ის უფასო გეგმა SMTP პორტებს ბლოკავს). თუ მითითებულია, SMTP-ს ჯობია */
+  brevoApiKey: process.env.BREVO_API_KEY || '',
   smtp: {
     host: process.env.SMTP_HOST || '',
     port: Number(process.env.SMTP_PORT) || 465,

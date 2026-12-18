@@ -12,6 +12,7 @@ import '@fontsource/noto-sans-georgian/700.css';
 import '@fontsource/noto-sans-georgian/800.css';
 import 'leaflet/dist/leaflet.css';
 import './globals.css';
+import VerifyBanner from '@/components/auth/VerifyBanner';
 import Footer from '@/components/layout/Footer';
 import Header from '@/components/layout/Header';
 import Providers from '@/components/Providers';
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           <Suspense fallback={<HeaderFallback />}>
             <Header />
           </Suspense>
+          <VerifyBanner />
           <main className="flex-1">{children}</main>
           <Footer />
         </Providers>

@@ -29,7 +29,7 @@ export const createInquiry = async (req: Request, res: Response) => {
 
   const owner = await db.users.findById(property.ownerId);
   if (owner) {
-    await sendSafely(() => sendInquiryEmail(owner.email, owner.name, property.title, req.body));
+    sendSafely(() => sendInquiryEmail(owner.email, owner.name, property.title, req.body));
   }
 
   res.status(201).json({ message: 'შეტყობინება გაიგზავნა - მალე დაგიკავშირდებიან', inquiry });

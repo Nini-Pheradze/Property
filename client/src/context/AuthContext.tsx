@@ -9,17 +9,29 @@ interface RegisterData {
   email: string;
   phone: string;
   password: string;
+  accountType: 'buyer' | 'owner' | 'agent';
+  agencyName?: string;
+  licenseNumber?: string;
 }
+
+/** შესვლის შედეგი: ან შევიდა (user), ან 2FA კოდი სჭირდება (tempToken) */
+export type LoginResult = { user: User } | { tempToken: string };
 
 interface AuthContextValue {
   user: User | null;
   /** true სანამ ვამოწმებთ, შესულია თუ არა მომხმარებელი */
   loading: boolean;
-  login: (email: string, password: string) => Promise<User>;
+  login: (email: string, password: string) => Promise<LoginResult>;
   register: (data: RegisterData) => Promise<User>;
+  /** Google-ის ღილაკიდან მიღებული credential */
+  loginWithGoogle: (credential: string) => Promise<LoginResult>;
+  /** შესვლის მეორე ნაბიჯი - კოდი Authenticator აპიდან */
+  completeTwoFactor: (tempToken: string, code: string) => Promise<User>;
   logout: () => void;
   setUser: (user: User) => void;
 }
+
+type AuthResponse = { token: string; user: User } | { twoFactorRequired: true; tempToken: string };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
@@ -39,21 +51,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .finally(() => setLoading(false));
   }, []);
 
-  const saveSession = (token: string, user: User) => {
+  const saveSession = useCallback((token: string, user: User) => {
     localStorage.setItem(TOKEN_KEY, token);
     setUser(user);
     return user;
-  };
+  }, []);
+
+  /** სერვერის პასუხი -> შევიდა თუ 2FA სჭირდება */
+  const handleAuth = useCallback(
+    (data: AuthResponse): LoginResult =>
+      'twoFactorRequired' in data ? { tempToken: data.tempToken } : { user: saveSession(data.token, data.user) },
+    [saveSession],
+  );
 
   const login = useCallback(async (email: string, password: string) => {
-    const res = await api.post<{ token: string; user: User }>('/auth/login', { email, password });
+    const res = await api.post<AuthResponse>('/auth/login', { email, password });
+    return handleAuth(res.data);
+  }, [handleAuth]);
+
+  const loginWithGoogle = useCallback(async (credential: string) => {
+    const res = await api.post<AuthResponse>('/auth/google', { credential });
+    return handleAuth(res.data);
+  }, [handleAuth]);
+
+  const completeTwoFactor = useCallback(async (tempToken: string, code: string) => {
+    const res = await api.post<{ token: string; user: User }>('/auth/2fa/login', { tempToken, code });
     return saveSession(res.data.token, res.data.user);
-  }, []);
+  }, [saveSession]);
 
   const register = useCallback(async (data: RegisterData) => {
     const res = await api.post<{ token: string; user: User }>('/auth/register', data);
     return saveSession(res.data.token, res.data.user);
-  }, []);
+  }, [saveSession]);
 
   const logout = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY);
@@ -61,7 +90,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, setUser }}>
+    <AuthContext.Provider
+      value={{ user, loading, login, register, loginWithGoogle, completeTwoFactor, logout, setUser }}
+    >
       {children}
     </AuthContext.Provider>
   );

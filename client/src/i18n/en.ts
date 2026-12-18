@@ -516,6 +516,7 @@ const en: Record<string, string> = {
   'ელ-ფოსტა დადასტურდა!': 'Email verified!',
   'ელ-ფოსტა უკვე დადასტურებულია': 'Email is already verified',
   'წერილი გაიგზავნა: {0}': 'Email sent to {0}',
+  'წერილის გაგზავნა ვერ მოხერხდა - სცადე მოგვიანებით': 'Could not send the email - try again later',
   'თუ ეს ელ-ფოსტა დარეგისტრირებულია, აღდგენის ბმული გამოგიგზავნეთ':
     'If this email is registered, we have sent a reset link',
   'პაროლი შეიცვალა - ახლა შეგიძლია შეხვიდე': 'Password changed - you can sign in now',

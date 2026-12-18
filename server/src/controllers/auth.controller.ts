@@ -165,7 +165,12 @@ export const resendVerification = async (req: Request, res: Response) => {
     verificationToken: verification.hash,
     verificationExpires: verification.expires,
   });
-  await sendVerificationEmail(me.email, me.name, verification.raw);
+  try {
+    await sendVerificationEmail(me.email, me.name, verification.raw);
+  } catch (err) {
+    console.error('📧 წერილის გაგზავნა ვერ მოხერხდა:', (err as Error).message);
+    throw new AppError('წერილის გაგზავნა ვერ მოხერხდა - სცადე მოგვიანებით', 502);
+  }
 
   res.json({ message: `წერილი გაიგზავნა: ${me.email}` });
 };

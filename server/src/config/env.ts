@@ -7,6 +7,11 @@ export const env = {
   isProduction: process.env.NODE_ENV === 'production',
   serverUrl: (process.env.SERVER_URL || `http://localhost:${port}`).replace(/\/+$/, ''),
   clientUrl: (process.env.CLIENT_URL || 'http://localhost:3000').replace(/\/+$/, ''),
+  /** დამატებითი დაშვებული მისამართები, მძიმით. * ნებისმიერ ნაწილს ნიშნავს: https://property-*.vercel.app */
+  corsOrigins: (process.env.CORS_ORIGINS || '')
+    .split(',')
+    .map((o) => o.trim().replace(/\/+$/, ''))
+    .filter(Boolean),
   jwtSecret: process.env.JWT_SECRET || 'dev-secret-change-me',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '30d',
   usdToGel: Number(process.env.USD_TO_GEL) || 2.7,

@@ -16,11 +16,14 @@ const app = express();
 // Render/Vercel proxy-ის უკან რეალური IP-სთვის (rate limit-ს სჭირდება)
 app.set('trust proxy', 1);
 
-// CORS: საიტს (CLIENT_URL) და მობილურ აპს (Origin-ის გარეშე) უშვებს
+// CORS: საიტს (CLIENT_URL + CORS_ORIGINS) და მობილურ აპს (Origin-ის გარეშე) უშვებს
+const allowedOrigins = [env.clientUrl, ...env.corsOrigins].map(
+  (o) => new RegExp('^' + o.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[a-z0-9-]+') + '$', 'i'),
+);
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || origin.replace(/\/+$/, '') === env.clientUrl) return callback(null, true);
+      if (!origin || allowedOrigins.some((re) => re.test(origin.replace(/\/+$/, '')))) return callback(null, true);
       callback(null, false);
     },
   }),

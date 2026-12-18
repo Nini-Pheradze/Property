@@ -95,7 +95,6 @@ const en: Record<string, string> = {
   'ანგარიში': 'Account',
   'იყიდე, გაყიდე და იქირავე უძრავი ქონება მთელ საქართველოში - მარტივად და სწრაფად.':
     'Buy, sell and rent real estate across Georgia - quickly and easily.',
-  '© Property - სასწავლო პროექტი.': '© Property - a student project.',
   'იპოვე შენი': 'Find your',
   'ახალი სახლი': 'new home',
   'ათასობით ბინა, სახლი და კომერციული ფართი მთელ საქართველოში':

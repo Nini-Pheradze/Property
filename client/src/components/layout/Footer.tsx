@@ -61,7 +61,7 @@ export default function Footer() {
       </div>
       <div className="border-t border-white/10">
         <div className="container-page py-5 text-xs text-white/50">
-          {tr('© Property - სასწავლო პროექტი.')}
+          © Property
         </div>
       </div>
     </footer>

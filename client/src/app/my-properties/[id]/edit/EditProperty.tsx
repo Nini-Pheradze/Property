@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/i18n/core';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
@@ -22,14 +23,14 @@ function EditForm() {
       .then((res) => {
         const p = res.data.property;
         if (p.ownerId !== user?.id && user?.role !== 'admin') {
-          toast.error('ეს განცხადება შენი არ არის');
+          toast.error(tr('ეს განცხადება შენი არ არის'));
           router.replace('/my-properties');
           return;
         }
         setInitial(toInput(p));
       })
       .catch(() => {
-        toast.error('განცხადება ვერ მოიძებნა');
+        toast.error(tr('განცხადება ვერ მოიძებნა'));
         router.replace('/my-properties');
       });
   }, [id, user, router]);

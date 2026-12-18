@@ -16,6 +16,7 @@ import VerifyBanner from '@/components/auth/VerifyBanner';
 import Footer from '@/components/layout/Footer';
 import Header from '@/components/layout/Header';
 import Providers from '@/components/Providers';
+import { THEME_SCRIPT } from '@/lib/theme';
 
 export const metadata: Metadata = {
   title: {
@@ -26,12 +27,15 @@ export const metadata: Metadata = {
 };
 
 function HeaderFallback() {
-  return <div className="h-16 border-b border-line bg-white" />;
+  return <div className="h-16 border-b border-line bg-surface" />;
 }
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="ka" className="h-full antialiased">
+    <html lang="ka" className="h-full antialiased" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col">
         <Providers>
           <Suspense fallback={<HeaderFallback />}>

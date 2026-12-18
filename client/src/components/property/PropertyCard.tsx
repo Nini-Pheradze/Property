@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/i18n/core';
 import { BedDouble, Eye, Images, Layers, MapPin, Maximize } from 'lucide-react';
 import Link from 'next/link';
 import { SafeImage, VipBadge } from '@/components/ui';
@@ -10,7 +11,7 @@ import FavoriteButton from './FavoriteButton';
 
 export default function PropertyCard({ property: p }: { property: Property }) {
   const { currency, meta } = useApp();
-  const location = [p.district, p.city].filter(Boolean).join(', ');
+  const location = [p.district, p.city].filter(Boolean).map((x) => tr(x as string)).join(', ');
 
   return (
     <Link
@@ -25,7 +26,7 @@ export default function PropertyCard({ property: p }: { property: Property }) {
         />
         <div className="absolute left-3 top-3 flex gap-1.5">
           <VipBadge level={p.vipLevel} />
-          <span className="rounded-md bg-white/95 px-2 py-0.5 text-[11px] font-semibold text-slate-700 shadow-sm">
+          <span className="rounded-md bg-surface/95 px-2 py-0.5 text-[11px] font-semibold text-slate-700 shadow-sm">
             {meta?.dealTypes[p.dealType] ?? ''}
           </span>
         </div>
@@ -58,17 +59,17 @@ export default function PropertyCard({ property: p }: { property: Property }) {
 
         <div className="mb-3 mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-600">
           <span className="flex items-center gap-1.5">
-            <Maximize size={15} className="text-slate-400" /> {p.area} მ²
+            <Maximize size={15} className="text-slate-400" /> {p.area} {tr('მ²')}
           </span>
           {p.rooms !== null && (
             <span className="flex items-center gap-1.5">
-              <BedDouble size={15} className="text-slate-400" /> {p.rooms} ოთ.
+              <BedDouble size={15} className="text-slate-400" /> {p.rooms} {tr('ოთ.')}
             </span>
           )}
           {p.floor !== null && (
             <span className="flex items-center gap-1.5">
               <Layers size={15} className="text-slate-400" /> {p.floor}
-              {p.totalFloors ? `/${p.totalFloors}` : ''} სართ.
+              {p.totalFloors ? `/${p.totalFloors}` : ''} {tr('სართ.')}
             </span>
           )}
         </div>

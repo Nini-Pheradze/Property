@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/i18n/core';
 import { ChevronDown, Heart, LayoutDashboard, LayoutGrid, LogOut, Menu, Plus, Shield, UserRound, X } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -8,6 +9,7 @@ import { useApp } from '@/context/AppContext';
 import { useAuth } from '@/context/AuthContext';
 import { cn } from '@/lib/format';
 import Logo from './Logo';
+import { LanguageSwitch, ThemeToggle } from './PreferenceToggles';
 
 const NAV = [
   { href: '/properties?dealType=sale', label: 'იყიდება' },
@@ -27,7 +29,7 @@ function CurrencySwitch() {
           onClick={() => setCurrency(c)}
           className={cn(
             'rounded-full px-3 py-1 transition',
-            currency === c ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-500 hover:text-ink',
+            currency === c ? 'bg-surface text-brand-700 shadow-sm' : 'text-slate-500 hover:text-ink',
           )}
         >
           {c === 'GEL' ? '₾' : '$'}
@@ -59,7 +61,7 @@ function UserMenu() {
     <div ref={ref} className="relative">
       <button
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-2 rounded-full border border-line bg-white py-1 pl-1 pr-3 text-sm font-medium hover:border-slate-300"
+        className="flex items-center gap-2 rounded-full border border-line bg-surface py-1 pl-1 pr-3 text-sm font-medium hover:border-slate-300"
       >
         {user.avatar ? (
           <img src={user.avatar} alt="" referrerPolicy="no-referrer" className="h-8 w-8 rounded-full object-cover" />
@@ -68,34 +70,34 @@ function UserMenu() {
             {user.name.charAt(0).toUpperCase()}
           </span>
         )}
-        <span className="hidden max-w-28 truncate lg:block">{user.name}</span>
+        <span className="hidden max-w-28 truncate 2xl:block">{user.name}</span>
         <ChevronDown size={16} className="text-slate-400" />
       </button>
 
       {open && (
-        <div className="absolute right-0 top-12 z-50 w-56 rounded-2xl border border-line bg-white p-2 shadow-xl">
+        <div className="absolute right-0 top-12 z-50 w-56 rounded-2xl border border-line bg-surface p-2 shadow-xl">
           <div className="border-b border-line px-3 pb-2 pt-1">
             <p className="truncate text-sm font-semibold">{user.name}</p>
             <p className="truncate text-xs text-muted">{user.email}</p>
           </div>
           <div className="pt-1" onClick={() => setOpen(false)}>
             <Link href="/dashboard" className={item}>
-              <LayoutDashboard size={16} /> პანელი
+              <LayoutDashboard size={16} /> {tr('პანელი')}
             </Link>
             {(user.accountType !== 'buyer' || user.role === 'admin') && (
               <Link href="/my-properties" className={item}>
-                <LayoutGrid size={16} /> ჩემი განცხადებები
+                <LayoutGrid size={16} /> {tr('ჩემი განცხადებები')}
               </Link>
             )}
             <Link href="/favorites" className={item}>
-              <Heart size={16} /> რჩეულები
+              <Heart size={16} /> {tr('რჩეულები')}
             </Link>
             <Link href="/profile" className={item}>
-              <UserRound size={16} /> პროფილი
+              <UserRound size={16} /> {tr('პროფილი')}
             </Link>
             {user.role === 'admin' && (
               <Link href="/admin" className={item}>
-                <Shield size={16} /> ადმინ-პანელი
+                <Shield size={16} /> {tr('ადმინ-პანელი')}
               </Link>
             )}
             <button
@@ -105,7 +107,7 @@ function UserMenu() {
               }}
               className={cn(item, 'w-full text-rose-600 hover:bg-rose-50')}
             >
-              <LogOut size={16} /> გასვლა
+              <LogOut size={16} /> {tr('გასვლა')}
             </button>
           </div>
         </div>
@@ -120,31 +122,33 @@ export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur">
       <div className="container-page flex h-16 items-center gap-6">
         <Logo />
 
-        <nav className="hidden items-center gap-1 md:flex">
+        <nav className="hidden items-center gap-1 xl:flex">
           {NAV.map((n) => (
             <Link
               key={n.href}
               href={n.href}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-brand-700"
+              className="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-brand-700"
             >
-              {n.label}
+              {tr(n.label)}
             </Link>
           ))}
         </nav>
 
         <div className="ml-auto flex items-center gap-2 sm:gap-3">
-          <div className="hidden sm:block">
+          <div className="hidden items-center gap-2 xl:flex">
+            <LanguageSwitch />
             <CurrencySwitch />
           </div>
+          <ThemeToggle />
 
           <Link
             href="/favorites"
             className="relative grid h-10 w-10 place-items-center rounded-full text-slate-600 hover:bg-slate-50 hover:text-rose-500"
-            aria-label="რჩეულები"
+            aria-label={tr('რჩეულები')}
           >
             <Heart size={20} />
             {favoriteIds.size > 0 && (
@@ -159,21 +163,22 @@ export default function Header() {
               <UserMenu />
             ) : (
               <Link href="/login" className="btn-ghost hidden sm:inline-flex">
-                <UserRound size={18} /> შესვლა
+                <UserRound size={18} /> {tr('შესვლა')}
               </Link>
             ))}
 
-          <Link href="/add" className="btn-primary hidden sm:inline-flex">
+          <Link href="/add" className="btn-primary hidden whitespace-nowrap sm:inline-flex">
             <Plus size={18} />
             <span>
-              <span className="hidden xl:inline">განცხადების </span>დამატება
+              <span className="hidden 2xl:inline">{tr('განცხადების დამატება')}</span>
+              <span className="2xl:hidden">{tr('დამატება')}</span>
             </span>
           </Link>
 
           <button
             onClick={() => setMobileOpen((o) => !o)}
-            className="grid h-10 w-10 place-items-center rounded-full hover:bg-slate-50 md:hidden"
-            aria-label="მენიუ"
+            className="grid h-10 w-10 place-items-center rounded-full hover:bg-slate-50 xl:hidden"
+            aria-label={tr('მენიუ')}
           >
             {mobileOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
@@ -182,24 +187,28 @@ export default function Header() {
 
       {/* მობილური მენიუ */}
       {mobileOpen && (
-        <div className="border-t border-line bg-white md:hidden" onClick={() => setMobileOpen(false)}>
+        <div className="border-t border-line bg-surface xl:hidden" onClick={() => setMobileOpen(false)}>
           <div className="container-page flex flex-col gap-1 py-3">
             {NAV.map((n) => (
               <Link key={n.href} href={n.href} className="rounded-lg px-3 py-2.5 font-medium hover:bg-slate-50">
-                {n.label}
+                {tr(n.label)}
               </Link>
             ))}
             <div className="my-2 flex items-center justify-between px-3" onClick={(e) => e.stopPropagation()}>
-              <span className="text-sm text-muted">ვალუტა</span>
+              <span className="text-sm text-muted">{tr('ვალუტა')}</span>
               <CurrencySwitch />
+            </div>
+            <div className="mb-2 flex items-center justify-between px-3" onClick={(e) => e.stopPropagation()}>
+              <span className="text-sm text-muted">{tr('ენა')}</span>
+              <LanguageSwitch />
             </div>
             {!user && (
               <Link href="/login" className="btn-outline">
-                შესვლა
+                {tr('შესვლა')}
               </Link>
             )}
             <Link href="/add" className="btn-primary">
-              <Plus size={18} /> განცხადების დამატება
+              <Plus size={18} /> {tr('განცხადების დამატება')}
             </Link>
           </div>
         </div>

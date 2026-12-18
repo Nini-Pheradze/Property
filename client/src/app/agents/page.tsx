@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/i18n/core';
 import { BadgeCheck, Briefcase, Search, Users } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -20,8 +21,8 @@ export default function AgentsPage() {
     <div className="container-page py-8">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold sm:text-3xl">აგენტები და სააგენტოები</h1>
-          <p className="text-sm text-muted">დადასტურებული უძრავი ქონების აგენტები</p>
+          <h1 className="text-2xl font-extrabold sm:text-3xl">{tr('აგენტები და სააგენტოები')}</h1>
+          <p className="text-sm text-muted">{tr('დადასტურებული უძრავი ქონების აგენტები')}</p>
         </div>
         <form
           onSubmit={(e) => {
@@ -31,14 +32,14 @@ export default function AgentsPage() {
           className="relative w-full max-w-sm"
         >
           <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input className="input pl-10" placeholder="სახელი ან სააგენტო..." value={q} onChange={(e) => setQ(e.target.value)} />
+          <input className="input pl-10" placeholder={tr('სახელი ან სააგენტო...')} value={q} onChange={(e) => setQ(e.target.value)} />
         </form>
       </div>
 
       {!data ? (
         <PageLoader />
       ) : data.items.length === 0 ? (
-        <EmptyState icon={<Users size={30} />} title="აგენტები ვერ მოიძებნა" />
+        <EmptyState icon={<Users size={30} />} title={tr('აგენტები ვერ მოიძებნა')} />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {data.items.map((a) => (
@@ -59,7 +60,7 @@ export default function AgentsPage() {
                     <Briefcase size={14} /> {a.agencyName}
                   </p>
                 )}
-                <p className="mt-2 text-xs font-semibold text-brand-700">{a.listings ?? 0} განცხადება</p>
+                <p className="mt-2 text-xs font-semibold text-brand-700">{a.listings ?? 0} {tr('განცხადება')}</p>
               </div>
             </Link>
           ))}

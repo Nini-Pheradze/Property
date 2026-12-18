@@ -1,5 +1,6 @@
 'use client';
 
+import { translateServerMessage, tr } from '@/i18n/core';
 import { Send } from 'lucide-react';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
@@ -14,7 +15,7 @@ export default function InquiryForm({ propertyId, title }: { propertyId: string;
     name: user?.name ?? '',
     email: user?.email ?? '',
     phone: user?.phone ?? '',
-    message: `გამარჯობა! დაინტერესებული ვარ განცხადებით „${title}“. შესაძლებელია ნახვა?`,
+    message: tr('გამარჯობა! დაინტერესებული ვარ განცხადებით „{0}“. შესაძლებელია ნახვა?', title),
   });
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
@@ -29,7 +30,7 @@ export default function InquiryForm({ propertyId, title }: { propertyId: string;
       // შესული მომხმარებლის სახელი/ელ-ფოსტა პროფილიდან მოდის
       const body = user ? { ...form, name: user.name, email: user.email, phone: form.phone || user.phone } : form;
       const res = await api.post<{ message: string }>(`/properties/${propertyId}/inquiries`, body);
-      toast.success(res.data.message);
+      toast.success(translateServerMessage(res.data.message));
       setSent(true);
     } catch (err) {
       toast.error(getErrorMessage(err));
@@ -41,30 +42,30 @@ export default function InquiryForm({ propertyId, title }: { propertyId: string;
   if (sent) {
     return (
       <div className="rounded-xl bg-emerald-50 p-4 text-center text-sm text-emerald-800">
-        ✓ შეტყობინება გაიგზავნა. პასუხს მიიღებ ტელეფონზე ან ელ-ფოსტაზე.
+        {tr('✓ შეტყობინება გაიგზავნა. პასუხს მიიღებ ტელეფონზე ან ელ-ფოსტაზე.')}
       </div>
     );
   }
 
   return (
     <form onSubmit={submit} className="space-y-2.5">
-      <p className="text-sm font-semibold">შეტყობინების გაგზავნა</p>
+      <p className="text-sm font-semibold">{tr('შეტყობინების გაგზავნა')}</p>
       {!user && (
         <>
-          <input className="input py-2" placeholder="სახელი" value={form.name} onChange={set('name')} required />
-          <input className="input py-2" type="email" placeholder="ელ-ფოსტა" value={form.email} onChange={set('email')} required />
+          <input className="input py-2" placeholder={tr('სახელი')} value={form.name} onChange={set('name')} required />
+          <input className="input py-2" type="email" placeholder={tr('ელ-ფოსტა')} value={form.email} onChange={set('email')} required />
         </>
       )}
       <input
         className="input py-2"
-        placeholder={user?.phone || 'ტელეფონი'}
+        placeholder={user?.phone || tr('ტელეფონი')}
         value={form.phone}
         onChange={set('phone')}
         required={!user?.phone}
       />
       <textarea className="input min-h-24 py-2" value={form.message} onChange={set('message')} required />
       <button disabled={sending} className="btn-outline w-full">
-        {sending ? <Spinner className="h-5 w-5" /> : <Send size={16} />} გაგზავნა
+        {sending ? <Spinner className="h-5 w-5" /> : <Send size={16} />} {tr('გაგზავნა')}
       </button>
     </form>
   );

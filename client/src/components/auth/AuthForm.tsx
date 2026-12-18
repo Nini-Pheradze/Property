@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/i18n/core';
 import { Briefcase, Building2, FileBadge, House, Lock, Mail, Phone, Search, ShieldCheck, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -53,7 +54,7 @@ function TwoFactorStep({ tempToken, onDone, onBack }: { tempToken: string; onDon
     <form onSubmit={submit} className="mt-6 space-y-4">
       <div className="flex items-start gap-3 rounded-xl bg-brand-50 p-4 text-sm text-brand-800">
         <ShieldCheck size={20} className="mt-0.5 shrink-0" />
-        შეიყვანე 6-ნიშნა კოდი Authenticator აპიდან (Google ან Microsoft Authenticator).
+        {tr('შეიყვანე 6-ნიშნა კოდი Authenticator აპიდან (Google ან Microsoft Authenticator).')}
       </div>
       <input
         className="input py-3 text-center text-2xl font-bold tracking-[0.5em]"
@@ -66,10 +67,10 @@ function TwoFactorStep({ tempToken, onDone, onBack }: { tempToken: string; onDon
         onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
       />
       <button type="submit" disabled={submitting || code.length !== 6} className="btn-primary w-full py-3 text-base">
-        {submitting ? <Spinner className="h-5 w-5 text-white" /> : 'დადასტურება'}
+        {submitting ? <Spinner className="h-5 w-5 text-white" /> : tr('დადასტურება')}
       </button>
       <button type="button" onClick={onBack} className="w-full text-sm text-muted hover:text-ink">
-        ← უკან
+        {tr('← უკან')}
       </button>
     </form>
   );
@@ -91,7 +92,7 @@ export default function AuthForm({ mode }: { mode: 'login' | 'register' }) {
     setForm((f) => ({ ...f, [key]: e.target.value }));
 
   const done = (user: User) => {
-    toast.success(`გამარჯობა, ${user.name}!`);
+    toast.success(tr('გამარჯობა, {0}!', user.name));
     // Google-ით ახლად შემოსულს ტელეფონი არ აქვს - ვთავაზობთ პროფილის შევსებას
     router.push(user.phone ? next : '/profile');
   };
@@ -109,7 +110,7 @@ export default function AuthForm({ mode }: { mode: 'login' | 'register' }) {
         handleResult(await login(form.email, form.password));
       } else {
         const user = await register({ ...form, accountType });
-        toast.success('დადასტურების ბმული გამოგიგზავნეთ ელ-ფოსტაზე', { duration: 6000 });
+        toast.success(tr('დადასტურების ბმული გამოგიგზავნეთ ელ-ფოსტაზე'), { duration: 6000 });
         done(user);
       }
     } catch (err) {
@@ -123,11 +124,11 @@ export default function AuthForm({ mode }: { mode: 'login' | 'register' }) {
     <div className="container-page grid min-h-[70vh] place-items-center py-12">
       <div className="card w-full max-w-md p-8 shadow-xl shadow-slate-200/60">
         <h1 className="text-2xl font-extrabold">
-          {tempToken ? 'ორფაქტორიანი შემოწმება' : isLogin ? 'შესვლა' : 'რეგისტრაცია'}
+          {tempToken ? tr('ორფაქტორიანი შემოწმება') : isLogin ? tr('შესვლა') : tr('რეგისტრაცია')}
         </h1>
         {!tempToken && (
           <p className="mt-1 text-sm text-muted">
-            {isLogin ? 'შედი ანგარიშზე განცხადებების სამართავად' : 'შექმენი ანგარიში და დაამატე განცხადება'}
+            {isLogin ? tr('შედი ანგარიშზე განცხადებების სამართავად') : tr('შექმენი ანგარიში და დაამატე განცხადება')}
           </p>
         )}
 
@@ -150,15 +151,15 @@ export default function AuthForm({ mode }: { mode: 'login' | 'register' }) {
                         )}
                       >
                         {o.icon}
-                        <span className="text-sm font-semibold">{o.label}</span>
-                        <span className="text-[11px] leading-tight text-muted">{o.hint}</span>
+                        <span className="text-sm font-semibold">{tr(o.label)}</span>
+                        <span className="text-[11px] leading-tight text-muted">{tr(o.hint)}</span>
                       </button>
                     ))}
                   </div>
-                  <Field icon={<UserRound size={18} />} placeholder="სახელი" value={form.name} onChange={set('name')} required />
+                  <Field icon={<UserRound size={18} />} placeholder={tr('სახელი')} value={form.name} onChange={set('name')} required />
                   <Field
                     icon={<Phone size={18} />}
-                    placeholder="ტელეფონი (მაგ. 555 12 34 56)"
+                    placeholder={tr('ტელეფონი (მაგ. 555 12 34 56)')}
                     value={form.phone}
                     onChange={set('phone')}
                     required
@@ -167,17 +168,17 @@ export default function AuthForm({ mode }: { mode: 'login' | 'register' }) {
                     <>
                       <Field
                         icon={<Building2 size={18} />}
-                        placeholder="სააგენტოს სახელი (არასავალდებულო)"
+                        placeholder={tr('სააგენტოს სახელი (არასავალდებულო)')}
                         value={form.agencyName}
                         onChange={set('agencyName')}
                       />
                       <Field
                         icon={<FileBadge size={18} />}
-                        placeholder="ლიცენზიის / რეესტრის ნომერი"
+                        placeholder={tr('ლიცენზიის / რეესტრის ნომერი')}
                         value={form.licenseNumber}
                         onChange={set('licenseNumber')}
                       />
-                      <p className="text-xs text-muted">აგენტის პროფილს ადმინისტრაცია დაადასტურებს და მიიღებ ✓ ნიშანს.</p>
+                      <p className="text-xs text-muted">{tr('აგენტის პროფილს ადმინისტრაცია დაადასტურებს და მიიღებ ✓ ნიშანს.')}</p>
                     </>
                   )}
                 </>
@@ -185,7 +186,7 @@ export default function AuthForm({ mode }: { mode: 'login' | 'register' }) {
               <Field
                 icon={<Mail size={18} />}
                 type="email"
-                placeholder="ელ-ფოსტა"
+                placeholder={tr('ელ-ფოსტა')}
                 value={form.email}
                 onChange={set('email')}
                 autoComplete="email"
@@ -194,7 +195,7 @@ export default function AuthForm({ mode }: { mode: 'login' | 'register' }) {
               <Field
                 icon={<Lock size={18} />}
                 type="password"
-                placeholder="პაროლი"
+                placeholder={tr('პაროლი')}
                 value={form.password}
                 onChange={set('password')}
                 autoComplete={isLogin ? 'current-password' : 'new-password'}
@@ -205,25 +206,25 @@ export default function AuthForm({ mode }: { mode: 'login' | 'register' }) {
               {isLogin && (
                 <div className="text-right">
                   <Link href="/forgot-password" className="text-sm font-medium text-brand-600 hover:text-brand-700">
-                    დაგავიწყდა პაროლი?
+                    {tr('დაგავიწყდა პაროლი?')}
                   </Link>
                 </div>
               )}
 
               <button type="submit" disabled={submitting} className="btn-primary w-full py-3 text-base">
-                {submitting ? <Spinner className="h-5 w-5 text-white" /> : isLogin ? 'შესვლა' : 'რეგისტრაცია'}
+                {submitting ? <Spinner className="h-5 w-5 text-white" /> : isLogin ? tr('შესვლა') : tr('რეგისტრაცია')}
               </button>
             </form>
 
             <GoogleButton onResult={handleResult} />
 
             <p className="mt-6 text-center text-sm text-muted">
-              {isLogin ? 'არ გაქვს ანგარიში? ' : 'უკვე გაქვს ანგარიში? '}
+              {isLogin ? tr('არ გაქვს ანგარიში? ') : tr('უკვე გაქვს ანგარიში? ')}
               <Link
                 href={`${isLogin ? '/register' : '/login'}${next !== '/' ? `?next=${encodeURIComponent(next)}` : ''}`}
                 className="font-semibold text-brand-600 hover:text-brand-700"
               >
-                {isLogin ? 'დარეგისტრირდი' : 'შედი'}
+                {isLogin ? tr('დარეგისტრირდი') : tr('შედი')}
               </Link>
             </p>
           </>

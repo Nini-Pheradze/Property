@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/i18n/core';
 import { MailWarning } from 'lucide-react';
 import { useResendVerification } from '@/components/auth/VerifyBanner';
 import PropertyForm from '@/components/property/PropertyForm';
@@ -17,11 +18,11 @@ function AddProperty() {
       <div className="container-page max-w-2xl py-16">
         <EmptyState
           icon={<MailWarning size={30} />}
-          title="ჯერ დაადასტურე ელ-ფოსტა"
-          text={`განცხადების დასამატებლად გადადი ბმულზე, რომელიც გამოგიგზავნეთ მისამართზე ${user?.email}`}
+          title={tr('ჯერ დაადასტურე ელ-ფოსტა')}
+          text={tr('განცხადების დასამატებლად გადადი ბმულზე, რომელიც გამოგიგზავნეთ მისამართზე {0}', user?.email)}
           action={
             <button onClick={resend} disabled={sending} className="btn-primary">
-              {sending ? 'იგზავნება...' : 'ბმულის თავიდან გაგზავნა'}
+              {sending ? tr('იგზავნება...') : tr('ბმულის თავიდან გაგზავნა')}
             </button>
           }
         />

@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/i18n/core';
 import { BadgeCheck, Briefcase, FileBadge, Phone, UserX } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -25,7 +26,7 @@ export default function AgentProfile() {
   if (!data.agent) {
     return (
       <div className="container-page py-16">
-        <EmptyState icon={<UserX size={30} />} title="აგენტი ვერ მოიძებნა" action={<Link href="/agents" className="btn-primary">ყველა აგენტი</Link>} />
+        <EmptyState icon={<UserX size={30} />} title={tr('აგენტი ვერ მოიძებნა')} action={<Link href="/agents" className="btn-primary">{tr('ყველა აგენტი')}</Link>} />
       </div>
     );
   }
@@ -53,10 +54,10 @@ export default function AgentProfile() {
             )}
             {a.licenseNumber && (
               <span className="flex items-center gap-1">
-                <FileBadge size={14} /> ლიცენზია: {a.licenseNumber}
+                <FileBadge size={14} /> {tr('ლიცენზია:')} {a.licenseNumber}
               </span>
             )}
-            <span>Property-ზე {formatDate(a.createdAt)}-დან</span>
+            <span>{tr('Property-ზე {0}-დან', formatDate(a.createdAt))}</span>
           </div>
           {a.bio && <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-700">{a.bio}</p>}
         </div>
@@ -67,7 +68,7 @@ export default function AgentProfile() {
         )}
       </div>
 
-      <h2 className="mb-5 mt-10 text-xl font-extrabold">აგენტის განცხადებები ({data.listings.length})</h2>
+      <h2 className="mb-5 mt-10 text-xl font-extrabold">{tr('აგენტის განცხადებები ({0})', data.listings.length)}</h2>
       <PropertyGrid items={data.listings} />
     </div>
   );

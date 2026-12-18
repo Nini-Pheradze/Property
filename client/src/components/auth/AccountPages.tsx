@@ -1,6 +1,7 @@
 'use client';
 
 /** ელ-ფოსტის დადასტურება, პაროლის აღდგენის მოთხოვნა და ახალი პაროლის დაყენება */
+import { translateServerMessage, tr } from '@/i18n/core';
 import { CircleCheck, CircleX, KeyRound, Mail } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -36,7 +37,7 @@ export function VerifyEmail() {
     sent.current = true;
     api
       .post<{ message: string; user: User }>('/auth/verify-email', { token })
-      .then((res) => setState({ ok: true, message: res.data.message }))
+      .then((res) => setState({ ok: true, message: translateServerMessage(res.data.message) }))
       .catch((err) => setState({ ok: false, message: getErrorMessage(err) }));
   }, [token]);
 
@@ -47,23 +48,23 @@ export function VerifyEmail() {
 
   if (!state) {
     return (
-      <Card icon={<Spinner />} title="მოწმდება...">
-        <p className="mt-2 text-sm text-muted">ელ-ფოსტის დადასტურება</p>
+      <Card icon={<Spinner />} title={tr('მოწმდება...')}>
+        <p className="mt-2 text-sm text-muted">{tr('ელ-ფოსტის დადასტურება')}</p>
       </Card>
     );
   }
 
   return (
-    <Card icon={state.ok ? <CircleCheck size={28} /> : <CircleX size={28} className="text-rose-500" />} title={state.ok ? 'მზადაა!' : 'ვერ მოხერხდა'}>
+    <Card icon={state.ok ? <CircleCheck size={28} /> : <CircleX size={28} className="text-rose-500" />} title={state.ok ? tr('მზადაა!') : tr('ვერ მოხერხდა')}>
       <p className="mt-2 text-muted">{state.message}</p>
       <div className="mt-6 flex justify-center gap-2">
         {state.ok ? (
           <Link href="/add" className="btn-primary">
-            განცხადების დამატება
+            {tr('განცხადების დამატება')}
           </Link>
         ) : (
           <Link href={user ? '/profile' : '/login'} className="btn-primary">
-            {user ? 'ახალი ბმულის მოთხოვნა' : 'შესვლა'}
+            {user ? tr('ახალი ბმულის მოთხოვნა') : tr('შესვლა')}
           </Link>
         )}
       </div>
@@ -82,7 +83,7 @@ export function ForgotPassword() {
     setSubmitting(true);
     try {
       const res = await api.post<{ message: string }>('/auth/forgot-password', { email });
-      setSentMessage(res.data.message);
+      setSentMessage(translateServerMessage(res.data.message));
     } catch (err) {
       toast.error(getErrorMessage(err));
     } finally {
@@ -92,34 +93,34 @@ export function ForgotPassword() {
 
   if (sentMessage) {
     return (
-      <Card icon={<Mail size={28} />} title="შეამოწმე ელ-ფოსტა">
+      <Card icon={<Mail size={28} />} title={tr('შეამოწმე ელ-ფოსტა')}>
         <p className="mt-2 text-muted">{sentMessage}</p>
-        <p className="mt-2 text-xs text-muted">წერილი თუ ვერ იპოვე, შეამოწმე Spam საქაღალდე.</p>
+        <p className="mt-2 text-xs text-muted">{tr('წერილი თუ ვერ იპოვე, შეამოწმე Spam საქაღალდე.')}</p>
         <Link href="/login" className="btn-outline mt-6">
-          შესვლაზე დაბრუნება
+          {tr('შესვლაზე დაბრუნება')}
         </Link>
       </Card>
     );
   }
 
   return (
-    <Card icon={<KeyRound size={28} />} title="პაროლის აღდგენა">
-      <p className="mt-2 text-sm text-muted">მიუთითე ელ-ფოსტა და გამოგიგზავნით ახალი პაროლის დაყენების ბმულს</p>
+    <Card icon={<KeyRound size={28} />} title={tr('პაროლის აღდგენა')}>
+      <p className="mt-2 text-sm text-muted">{tr('მიუთითე ელ-ფოსტა და გამოგიგზავნით ახალი პაროლის დაყენების ბმულს')}</p>
       <form onSubmit={submit} className="mt-6 space-y-3 text-left">
         <input
           type="email"
           className="input py-3"
-          placeholder="ელ-ფოსტა"
+          placeholder={tr('ელ-ფოსტა')}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
         />
         <button disabled={submitting} className="btn-primary w-full py-3">
-          {submitting ? <Spinner className="h-5 w-5 text-white" /> : 'ბმულის გაგზავნა'}
+          {submitting ? <Spinner className="h-5 w-5 text-white" /> : tr('ბმულის გაგზავნა')}
         </button>
       </form>
       <Link href="/login" className="mt-5 inline-block text-sm text-muted hover:text-ink">
-        ← შესვლაზე დაბრუნება
+        {tr('← შესვლაზე დაბრუნება')}
       </Link>
     </Card>
   );
@@ -135,11 +136,11 @@ export function ResetPassword() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (password !== confirm) return toast.error('პაროლები არ ემთხვევა');
+    if (password !== confirm) return toast.error(tr('პაროლები არ ემთხვევა'));
     setSubmitting(true);
     try {
       const res = await api.post<{ message: string }>('/auth/reset-password', { token, password });
-      toast.success(res.data.message);
+      toast.success(translateServerMessage(res.data.message));
       router.push('/login');
     } catch (err) {
       toast.error(getErrorMessage(err));
@@ -149,12 +150,12 @@ export function ResetPassword() {
   };
 
   return (
-    <Card icon={<KeyRound size={28} />} title="ახალი პაროლი">
+    <Card icon={<KeyRound size={28} />} title={tr('ახალი პაროლი')}>
       <form onSubmit={submit} className="mt-6 space-y-3 text-left">
         <input
           type="password"
           className="input py-3"
-          placeholder="ახალი პაროლი (მინ. 6 სიმბოლო)"
+          placeholder={tr('ახალი პაროლი (მინ. 6 სიმბოლო)')}
           minLength={6}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
@@ -163,15 +164,15 @@ export function ResetPassword() {
         <input
           type="password"
           className="input py-3"
-          placeholder="გაიმეორე პაროლი"
+          placeholder={tr('გაიმეორე პაროლი')}
           value={confirm}
           onChange={(e) => setConfirm(e.target.value)}
           required
         />
         <button disabled={submitting || !token} className="btn-primary w-full py-3">
-          {submitting ? <Spinner className="h-5 w-5 text-white" /> : 'პაროლის შეცვლა'}
+          {submitting ? <Spinner className="h-5 w-5 text-white" /> : tr('პაროლის შეცვლა')}
         </button>
-        {!token && <p className="text-center text-sm text-rose-600">ბმული არასწორია - მოითხოვე ახალი</p>}
+        {!token && <p className="text-center text-sm text-rose-600">{tr('ბმული არასწორია - მოითხოვე ახალი')}</p>}
       </form>
     </Card>
   );

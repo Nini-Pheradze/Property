@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/i18n/core';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { SafeImage } from '@/components/ui';
@@ -28,7 +29,7 @@ export default function Gallery({ images, title }: { images: string[]; title: st
   if (count === 0) return <SafeImage alt={title} className="aspect-[16/10] w-full rounded-2xl" />;
 
   const arrow =
-    'absolute top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink shadow-md transition hover:bg-white';
+    'absolute top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-surface/90 text-ink shadow-md transition hover:bg-surface';
 
   return (
     <div>
@@ -38,10 +39,10 @@ export default function Gallery({ images, title }: { images: string[]; title: st
         </button>
         {count > 1 && (
           <>
-            <button onClick={prev} className={cn(arrow, 'left-3')} aria-label="წინა">
+            <button onClick={prev} className={cn(arrow, 'left-3')} aria-label={tr('წინა')}>
               <ChevronLeft size={22} />
             </button>
-            <button onClick={next} className={cn(arrow, 'right-3')} aria-label="შემდეგი">
+            <button onClick={next} className={cn(arrow, 'right-3')} aria-label={tr('შემდეგი')}>
               <ChevronRight size={22} />
             </button>
           </>
@@ -70,7 +71,7 @@ export default function Gallery({ images, title }: { images: string[]; title: st
 
       {fullscreen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/95" onClick={() => setFullscreen(false)}>
-          <button className="absolute right-4 top-4 text-white/80 hover:text-white" aria-label="დახურვა">
+          <button className="absolute right-4 top-4 text-white/80 hover:text-white" aria-label={tr('დახურვა')}>
             <X size={30} />
           </button>
           <img

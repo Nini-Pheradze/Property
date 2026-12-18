@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* მუქი თემა: <html class="dark"> (ThemeToggle) */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* Property - ფერები და შრიფტები */
 @theme {
   --font-sans: "Inter", "Noto Sans Georgian", system-ui, sans-serif;
@@ -17,6 +20,8 @@
   --color-muted: #64748b;
   --color-line: #e5e7eb;
   --color-page: #f5f7fa;
+  /* ბარათების, ველების და მენიუების ფონი */
+  --color-surface: #ffffff;
 
   --color-vip: #6366f1;
   --color-vip-plus: #f97316;
@@ -26,6 +31,58 @@
 body {
   background: var(--color-page);
   color: var(--color-ink);
+}
+
+/*
+ * მუქი თემა: ძირითადი ფერები ცვლადებითაა, ამიტომ საკმარისია მათი გადაფარვა.
+ * slate-ის სკალა "ბრუნდება" (ღია ფონები მუქდება, მუქი ტექსტი ღიავდება),
+ * ფერადი ბეჯების ღია ფონები კი მუქ ელფერს იღებს.
+ */
+.dark {
+  color-scheme: dark;
+
+  --color-ink: #e5e9f0;
+  --color-muted: #94a3b8;
+  --color-line: #263244;
+  --color-page: #0b1120;
+  --color-surface: #131c2e;
+
+  --color-slate-50: #182235;
+  --color-slate-100: #1e2a40;
+  --color-slate-200: #2b3850;
+  --color-slate-300: #3d4b66;
+  --color-slate-400: #7b8aa3;
+  --color-slate-500: #98a6bb;
+  --color-slate-600: #b8c3d3;
+  --color-slate-700: #d3dbe6;
+  --color-slate-800: #e5e9f0;
+  --color-slate-900: #f1f4f8;
+
+  --color-brand-50: #15213f;
+  --color-brand-100: #1b2d57;
+  --color-brand-200: #24407a;
+  --color-brand-700: #7fb0ff;
+
+  --color-emerald-50: #0c2a20;
+  --color-emerald-100: #0f3a2b;
+  --color-emerald-200: #14533d;
+  --color-emerald-700: #6ee7b7;
+  --color-emerald-800: #a7f3d0;
+
+  --color-amber-50: #2d2108;
+  --color-amber-200: #6b4a0e;
+  --color-amber-700: #fcd34d;
+  --color-amber-800: #fde68a;
+  --color-amber-900: #fef3c7;
+
+  --color-rose-50: #2f0f18;
+  --color-rose-200: #7a1f36;
+  --color-rose-700: #fda4af;
+}
+
+.dark img {
+  /* თეთრ ფოტოებს მუქ ფონზე ცოტა ჩავუქრობთ */
+  filter: brightness(0.94);
 }
 
 /* ქართული ტექსტი ცოტა უფრო დიდ სტრიქონთაშორისს საჭიროებს */
@@ -40,16 +97,16 @@ h3 {
   @apply mx-auto w-full max-w-7xl px-4 sm:px-6;
 }
 @utility card {
-  @apply rounded-2xl border border-line bg-white;
+  @apply rounded-2xl border border-line bg-surface;
 }
 @utility btn {
   @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60;
 }
 @utility btn-primary {
-  @apply btn bg-brand-600 text-white hover:bg-brand-700;
+  @apply btn bg-brand-600 text-white hover:bg-brand-800;
 }
 @utility btn-outline {
-  @apply btn border border-line bg-white text-ink hover:border-brand-600 hover:text-brand-600;
+  @apply btn border border-line bg-surface text-ink hover:border-brand-600 hover:text-brand-600;
 }
 @utility btn-ghost {
   @apply btn text-ink hover:bg-slate-100;
@@ -58,13 +115,13 @@ h3 {
   @apply btn bg-rose-600 text-white hover:bg-rose-700;
 }
 @utility input {
-  @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-brand-600 focus:ring-4 focus:ring-brand-100;
+  @apply w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-brand-600 focus:ring-4 focus:ring-brand-100;
 }
 @utility label {
   @apply mb-1.5 block text-sm font-medium text-slate-700;
 }
 @utility chip {
-  @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:border-brand-600 hover:text-brand-600;
+  @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:border-brand-600 hover:text-brand-600;
 }
 @utility chip-active {
   @apply border-brand-600 bg-brand-50 text-brand-700;
@@ -74,4 +131,12 @@ h3 {
 .leaflet-container {
   z-index: 0;
   font-family: inherit;
+}
+.dark .leaflet-tile-pane {
+  filter: brightness(0.75) contrast(1.1) saturate(0.85);
+}
+.dark .leaflet-popup-content-wrapper,
+.dark .leaflet-popup-tip {
+  background: var(--color-surface);
+  color: var(--color-ink);
 }

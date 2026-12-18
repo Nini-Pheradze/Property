@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/i18n/core';
 import {
   BadgeCheck,
   Bath,
@@ -47,7 +48,7 @@ const MapView = dynamic(() => import('./MapView'), {
 function Spec({ icon, label, value }: { icon: React.ReactNode; label: string; value: React.ReactNode }) {
   return (
     <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3">
-      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-white text-brand-600 shadow-sm">{icon}</span>
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-surface text-brand-600 shadow-sm">{icon}</span>
       <div>
         <p className="text-xs text-muted">{label}</p>
         <p className="font-semibold">{value}</p>
@@ -88,11 +89,11 @@ export default function PropertyDetail() {
       <div className="container-page py-16">
         <EmptyState
           icon={<SearchX size={30} />}
-          title="განცხადება ვერ მოიძებნა"
-          text="შესაძლოა წაშლილია ან ბმული არასწორია"
+          title={tr('განცხადება ვერ მოიძებნა')}
+          text={tr('შესაძლოა წაშლილია ან ბმული არასწორია')}
           action={
             <Link href="/properties" className="btn-primary">
-              ყველა განცხადება
+              {tr('ყველა განცხადება')}
             </Link>
           }
         />
@@ -105,20 +106,20 @@ export default function PropertyDetail() {
   const fav = isFavorite(p.id);
 
   const params: [string, string | number | null | undefined][] = [
-    ['გარიგების ტიპი', meta?.dealTypes[p.dealType]],
-    ['ქონების ტიპი', meta?.propertyTypes[p.propertyType]],
-    ['სტატუსი', p.status ? meta?.statuses[p.status] : null],
-    ['მდგომარეობა', p.condition ? meta?.conditions[p.condition] : null],
-    ['ფართი', `${p.area} მ²`],
-    ['ოთახები', p.rooms],
-    ['საძინებლები', p.bedrooms],
-    ['სველი წერტილი', p.bathrooms],
-    ['სართული', p.floor !== null ? `${p.floor}${p.totalFloors ? ` / ${p.totalFloors}` : ''}` : null],
+    [tr('გარიგების ტიპი'), meta?.dealTypes[p.dealType]],
+    [tr('ქონების ტიპი'), meta?.propertyTypes[p.propertyType]],
+    [tr('სტატუსი'), p.status ? meta?.statuses[p.status] : null],
+    [tr('მდგომარეობა'), p.condition ? meta?.conditions[p.condition] : null],
+    [tr('ფართი'), tr('{0} მ²', p.area)],
+    [tr('ოთახები'), p.rooms],
+    [tr('საძინებლები'), p.bedrooms],
+    [tr('სველი წერტილი'), p.bathrooms],
+    [tr('სართული'), p.floor !== null ? `${p.floor}${p.totalFloors ? ` / ${p.totalFloors}` : ''}` : null],
   ];
 
   const share = async () => {
     await navigator.clipboard.writeText(window.location.href);
-    toast.success('ბმული დაკოპირდა');
+    toast.success(tr('ბმული დაკოპირდა'));
   };
 
   return (
@@ -126,7 +127,7 @@ export default function PropertyDetail() {
       {/* breadcrumb */}
       <nav className="mb-4 flex flex-wrap items-center gap-1 text-sm text-muted">
         <Link href="/" className="hover:text-brand-600">
-          მთავარი
+          {tr('მთავარი')}
         </Link>
         <ChevronRight size={14} />
         <Link href={`/properties?dealType=${p.dealType}`} className="hover:text-brand-600">
@@ -134,7 +135,7 @@ export default function PropertyDetail() {
         </Link>
         <ChevronRight size={14} />
         <Link href={`/properties?dealType=${p.dealType}&city=${p.city}`} className="hover:text-brand-600">
-          {p.city}
+          {tr(p.city)}
         </Link>
         <ChevronRight size={14} />
         <span className="text-slate-700">{shortId(p.id)}</span>
@@ -154,30 +155,30 @@ export default function PropertyDetail() {
             </div>
             <h1 className="text-2xl font-extrabold sm:text-3xl">{p.title}</h1>
             <p className="mt-2 flex items-center gap-1.5 text-muted">
-              <MapPin size={16} /> {[p.street, p.district, p.city].filter(Boolean).join(', ')}
+              <MapPin size={16} /> {[p.street, p.district && tr(p.district), tr(p.city)].filter(Boolean).join(', ')}
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Spec icon={<Maximize size={20} />} label="ფართი" value={`${p.area} მ²`} />
-            {p.rooms !== null && <Spec icon={<DoorOpen size={20} />} label="ოთახი" value={p.rooms} />}
-            {p.bedrooms !== null && <Spec icon={<BedDouble size={20} />} label="საძინებელი" value={p.bedrooms} />}
+            <Spec icon={<Maximize size={20} />} label={tr('ფართი')} value={tr('{0} მ²', p.area)} />
+            {p.rooms !== null && <Spec icon={<DoorOpen size={20} />} label={tr('ოთახი')} value={p.rooms} />}
+            {p.bedrooms !== null && <Spec icon={<BedDouble size={20} />} label={tr('საძინებელი')} value={p.bedrooms} />}
             {p.floor !== null && (
-              <Spec icon={<Layers size={20} />} label="სართული" value={`${p.floor}${p.totalFloors ? `/${p.totalFloors}` : ''}`} />
+              <Spec icon={<Layers size={20} />} label={tr('სართული')} value={`${p.floor}${p.totalFloors ? `/${p.totalFloors}` : ''}`} />
             )}
-            {p.bathrooms !== null && <Spec icon={<Bath size={20} />} label="სველი წერტ." value={p.bathrooms} />}
-            {p.status && <Spec icon={<Building2 size={20} />} label="სტატუსი" value={meta?.statuses[p.status]} />}
+            {p.bathrooms !== null && <Spec icon={<Bath size={20} />} label={tr('სველი წერტ.')} value={p.bathrooms} />}
+            {p.status && <Spec icon={<Building2 size={20} />} label={tr('სტატუსი')} value={meta?.statuses[p.status]} />}
           </div>
 
           {p.description && (
             <section>
-              <h2 className="mb-3 text-xl font-bold">აღწერა</h2>
+              <h2 className="mb-3 text-xl font-bold">{tr('აღწერა')}</h2>
               <p className="whitespace-pre-line leading-relaxed text-slate-700">{p.description}</p>
             </section>
           )}
 
           <section>
-            <h2 className="mb-3 text-xl font-bold">პარამეტრები</h2>
+            <h2 className="mb-3 text-xl font-bold">{tr('პარამეტრები')}</h2>
             <dl className="card divide-y divide-line">
               {params
                 .filter(([, v]) => v !== null && v !== undefined && v !== '')
@@ -192,7 +193,7 @@ export default function PropertyDetail() {
 
           {p.amenities.length > 0 && (
             <section>
-              <h2 className="mb-3 text-xl font-bold">კეთილმოწყობა</h2>
+              <h2 className="mb-3 text-xl font-bold">{tr('კეთილმოწყობა')}</h2>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {p.amenities.map((a) => (
                   <span key={a} className="flex items-center gap-2 text-sm text-slate-700">
@@ -208,7 +209,7 @@ export default function PropertyDetail() {
 
           {p.lat !== null && p.lng !== null && (
             <section>
-              <h2 className="mb-3 text-xl font-bold">მდებარეობა</h2>
+              <h2 className="mb-3 text-xl font-bold">{tr('მდებარეობა')}</h2>
               <MapView items={[p]} single height={320} />
             </section>
           )}
@@ -218,10 +219,10 @@ export default function PropertyDetail() {
               <Hash size={15} /> ID: {shortId(p.id)}
             </span>
             <span className="flex items-center gap-1.5">
-              <Calendar size={15} /> დამატებულია: {formatDate(p.createdAt)}
+              <Calendar size={15} /> {tr('დამატებულია:')} {formatDate(p.createdAt)}
             </span>
             <span className="flex items-center gap-1.5">
-              <Eye size={15} /> {p.views} ნახვა
+              <Eye size={15} /> {p.views} {tr('ნახვა')}
             </span>
           </div>
         </div>
@@ -242,7 +243,7 @@ export default function PropertyDetail() {
                       onClick={() => setCurrency(c)}
                       className={cn(
                         'rounded-full px-2.5 py-0.5',
-                        currency === c ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-500',
+                        currency === c ? 'bg-surface text-brand-700 shadow-sm' : 'text-slate-500',
                       )}
                     >
                       {c === 'GEL' ? '₾' : '$'}
@@ -268,10 +269,10 @@ export default function PropertyDetail() {
                 </p>
                 {p.owner?.accountType === 'agent' ? (
                   <Link href={`/agents/${p.owner.id}`} className="text-xs font-medium text-brand-600 hover:underline">
-                    აგენტი{p.owner.agencyName ? ` · ${p.owner.agencyName}` : ''} →
+                    {tr('აგენტი')}{p.owner.agencyName ? ` · ${p.owner.agencyName}` : ''} →
                   </Link>
                 ) : (
-                  <p className="text-xs text-muted">მესაკუთრე · განახლდა {timeAgo(p.bumpedAt)}</p>
+                  <p className="text-xs text-muted">{tr('მესაკუთრე · განახლდა')} {timeAgo(p.bumpedAt)}</p>
                 )}
               </div>
             </div>
@@ -282,23 +283,23 @@ export default function PropertyDetail() {
               </a>
             ) : (
               <button onClick={() => setPhoneShownFor(id)} className="btn-primary w-full py-3 text-base">
-                <Phone size={18} /> ნომრის ჩვენება
+                <Phone size={18} /> {tr('ნომრის ჩვენება')}
               </button>
             )}
 
             <div className="grid grid-cols-2 gap-2">
               <button onClick={() => toggleFavorite(p.id)} className={cn('btn-outline', fav && 'border-rose-200 text-rose-600')}>
                 <Heart size={17} className={fav ? 'fill-rose-500 text-rose-500' : ''} />
-                {fav ? 'შენახულია' : 'შენახვა'}
+                {fav ? tr('შენახულია') : tr('შენახვა')}
               </button>
               <button onClick={share} className="btn-outline">
-                <Share2 size={17} /> გაზიარება
+                <Share2 size={17} /> {tr('გაზიარება')}
               </button>
             </div>
 
             {isOwner ? (
               <Link href={`/my-properties/${p.id}/edit`} className="btn-ghost w-full border border-dashed border-line">
-                <Pencil size={16} /> რედაქტირება
+                <Pencil size={16} /> {tr('რედაქტირება')}
               </Link>
             ) : (
               <div className="border-t border-line pt-4">
@@ -310,19 +311,19 @@ export default function PropertyDetail() {
       </div>
 
       {/* მობილური: ფასი და დარეკვა ეკრანის ქვედა ნაწილში */}
-      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-line bg-white px-4 py-3 shadow-[0_-4px_20px_rgba(15,23,42,0.08)] lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-line bg-surface px-4 py-3 shadow-[0_-4px_20px_rgba(15,23,42,0.08)] lg:hidden">
         <p className="text-lg font-extrabold">
           {formatPrice(p, currency)}
           <span className="text-xs font-medium text-muted">{priceSuffix(p.dealType)}</span>
         </p>
         <a href={`tel:${p.contactPhone.replace(/\s/g, '')}`} className="btn-primary">
-          <Phone size={17} /> დარეკვა
+          <Phone size={17} /> {tr('დარეკვა')}
         </a>
       </div>
 
       {similarItems.length > 0 && (
         <section className="mt-14">
-          <h2 className="mb-5 text-2xl font-extrabold">მსგავსი განცხადებები</h2>
+          <h2 className="mb-5 text-2xl font-extrabold">{tr('მსგავსი განცხადებები')}</h2>
           <PropertyGrid items={similarItems} />
         </section>
       )}

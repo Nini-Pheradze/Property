@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/i18n/core';
 import { LayoutGrid, Map as MapIcon, SearchX, SlidersHorizontal } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -74,7 +75,7 @@ export default function PropertiesView() {
   };
 
   const active = countActive(filters);
-  const heading = filters.dealType && meta ? meta.dealTypes[filters.dealType as keyof typeof meta.dealTypes] : 'ყველა განცხადება';
+  const heading = filters.dealType && meta ? meta.dealTypes[filters.dealType as keyof typeof meta.dealTypes] : tr('ყველა განცხადება');
 
   return (
     <div className="container-page py-8">
@@ -91,14 +92,14 @@ export default function PropertiesView() {
             <div>
               <h1 className="text-2xl font-extrabold">
                 {heading}
-                {filters.city ? ` · ${filters.city}` : ''}
+                {filters.city ? ` · ${tr(filters.city)}` : ''}
               </h1>
-              <p className="text-sm text-muted">{data ? `ნაპოვნია ${data.total} განცხადება` : 'იტვირთება...'}</p>
+              <p className="text-sm text-muted">{data ? tr('ნაპოვნია {0} განცხადება', data.total) : tr('იტვირთება...')}</p>
             </div>
 
             <div className="flex items-center gap-2">
               <button onClick={() => setMobileFilters(true)} className="btn-outline lg:hidden">
-                <SlidersHorizontal size={16} /> ფილტრი
+                <SlidersHorizontal size={16} /> {tr('ფილტრი')}
                 {active > 0 && (
                   <span className="grid h-5 min-w-5 place-items-center rounded-full bg-brand-600 px-1 text-xs text-white">
                     {active}
@@ -108,10 +109,10 @@ export default function PropertiesView() {
               <Select
                 value={sort}
                 onChange={(v) => update({ sort: v, page: undefined })}
-                options={meta?.sortOptions ?? { newest: 'ახალი' }}
+                options={meta?.sortOptions ?? { newest: tr('ახალი') }}
                 className="w-auto py-2"
               />
-              <div className="flex rounded-xl border border-line bg-white p-1">
+              <div className="flex rounded-xl border border-line bg-surface p-1">
                 {(
                   [
                     ['grid', <LayoutGrid key="g" size={18} />],
@@ -125,7 +126,7 @@ export default function PropertiesView() {
                       'grid h-8 w-9 place-items-center rounded-lg transition',
                       view === v ? 'bg-brand-600 text-white' : 'text-slate-500 hover:text-ink',
                     )}
-                    aria-label={v === 'map' ? 'რუკა' : 'ბადე'}
+                    aria-label={v === 'map' ? tr('რუკა') : tr('ბადე')}
                   >
                     {icon}
                   </button>
@@ -137,11 +138,11 @@ export default function PropertiesView() {
           {!loading && data?.items.length === 0 ? (
             <EmptyState
               icon={<SearchX size={30} />}
-              title="განცხადება ვერ მოიძებნა"
-              text="სცადე ფილტრების შეცვლა ან გასუფთავება"
+              title={tr('განცხადება ვერ მოიძებნა')}
+              text={tr('სცადე ფილტრების შეცვლა ან გასუფთავება')}
               action={
                 <button onClick={() => router.push(pathname)} className="btn-outline">
-                  ფილტრების გასუფთავება
+                  {tr('ფილტრების გასუფთავება')}
                 </button>
               }
             />
@@ -158,9 +159,9 @@ export default function PropertiesView() {
 
       {/* ფილტრები - მობილური */}
       {mobileFilters && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 lg:hidden" onClick={() => setMobileFilters(false)}>
+        <div className="fixed inset-0 z-50 bg-black/50 lg:hidden" onClick={() => setMobileFilters(false)}>
           <div
-            className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-white shadow-2xl"
+            className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-surface shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <Filters initial={filters} onApply={applyFilters} onClose={() => setMobileFilters(false)} />

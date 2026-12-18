@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/i18n/core';
 import { ArrowRight, Crown, Eye, Heart, Inbox, LayoutGrid, Plus, Search, Send } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -55,36 +56,36 @@ function Overview() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-sm font-semibold text-brand-700">{panelTitle(user)}</p>
-          <h1 className="text-2xl font-extrabold sm:text-3xl">გამარჯობა, {user.name.split(' ')[0]}!</h1>
+          <h1 className="text-2xl font-extrabold sm:text-3xl">{tr('გამარჯობა,')} {user.name.split(' ')[0]}!</h1>
         </div>
         {seller ? (
           <Link href="/add" className="btn-primary">
-            <Plus size={18} /> ახალი განცხადება
+            <Plus size={18} /> {tr('ახალი განცხადება')}
           </Link>
         ) : (
           <Link href="/properties" className="btn-primary">
-            <Search size={18} /> ძებნა
+            <Search size={18} /> {tr('ძებნა')}
           </Link>
         )}
       </div>
 
       {seller ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <Stat icon={<LayoutGrid size={22} />} label="განცხადებები" value={data.listings!} color="bg-brand-600" href="/my-properties" />
-          <Stat icon={<Eye size={22} />} label="ნახვები სულ" value={data.totalViews!} color="bg-amber-500" />
+          <Stat icon={<LayoutGrid size={22} />} label={tr('განცხადებები')} value={data.listings!} color="bg-brand-600" href="/my-properties" />
+          <Stat icon={<Eye size={22} />} label={tr('ნახვები სულ')} value={data.totalViews!} color="bg-amber-500" />
           <Stat
             icon={<Inbox size={22} />}
-            label={`მოთხოვნები (${data.inquiriesNew} ახალი)`}
+            label={tr('მოთხოვნები ({0} ახალი)', data.inquiriesNew)}
             value={data.inquiriesTotal!}
             color="bg-emerald-500"
             href="/dashboard/inquiries"
           />
-          <Stat icon={<Heart size={22} />} label="შეინახეს რჩეულებში" value={data.savedByOthers!} color="bg-rose-500" />
+          <Stat icon={<Heart size={22} />} label={tr('შეინახეს რჩეულებში')} value={data.savedByOthers!} color="bg-rose-500" />
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
-          <Stat icon={<Heart size={22} />} label="რჩეულები" value={data.favorites} color="bg-rose-500" href="/favorites" />
-          <Stat icon={<Send size={22} />} label="გაგზავნილი მოთხოვნები" value={data.sentInquiries} color="bg-brand-600" href="/dashboard/requests" />
+          <Stat icon={<Heart size={22} />} label={tr('რჩეულები')} value={data.favorites} color="bg-rose-500" href="/favorites" />
+          <Stat icon={<Send size={22} />} label={tr('გაგზავნილი მოთხოვნები')} value={data.sentInquiries} color="bg-brand-600" href="/dashboard/requests" />
         </div>
       )}
 
@@ -93,7 +94,7 @@ function Overview() {
           href="/my-properties"
           className="flex items-center justify-between rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-amber-900"
         >
-          <span className="font-semibold">{data.pendingPayment} განცხადება ელოდება გადახდას და ჯერ არ ჩანს საიტზე</span>
+          <span className="font-semibold">{data.pendingPayment} {tr('განცხადება ელოდება გადახდას და ჯერ არ ჩანს საიტზე')}</span>
           <ArrowRight size={18} />
         </Link>
       )}
@@ -104,7 +105,7 @@ function Overview() {
           className="flex items-center justify-between rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-emerald-800"
         >
           <span className="flex items-center gap-2 font-semibold">
-            <Inbox size={18} /> {data.inquiriesNew} ახალი მოთხოვნა გელოდება
+            <Inbox size={18} /> {data.inquiriesNew} {tr('ახალი მოთხოვნა გელოდება')}
           </span>
           <ArrowRight size={18} />
         </Link>
@@ -113,9 +114,9 @@ function Overview() {
       {seller && data.topListings!.length > 0 && (
         <div className="card p-5">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-bold">ყველაზე ნანახი განცხადებები</h2>
+            <h2 className="font-bold">{tr('ყველაზე ნანახი განცხადებები')}</h2>
             <span className="flex items-center gap-1 text-sm text-muted">
-              <Crown size={15} className="text-amber-500" /> აქტიური VIP: {data.activeVip}
+              <Crown size={15} className="text-amber-500" /> {tr('აქტიური VIP:')} {data.activeVip}
             </span>
           </div>
           <div className="divide-y divide-line">
@@ -139,11 +140,11 @@ function Overview() {
       {!seller && (
         <div className="card flex flex-col items-start gap-3 p-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="font-bold">გინდა ქონების გაყიდვა ან გაქირავება?</h2>
-            <p className="text-sm text-muted">პროფილში შეცვალე ანგარიშის ტიპი „მესაკუთრე“ ან „აგენტი“.</p>
+            <h2 className="font-bold">{tr('გინდა ქონების გაყიდვა ან გაქირავება?')}</h2>
+            <p className="text-sm text-muted">{tr('პროფილში შეცვალე ანგარიშის ტიპი „მესაკუთრე“ ან „აგენტი“.')}</p>
           </div>
           <Link href="/profile" className="btn-outline">
-            პროფილის შეცვლა
+            {tr('პროფილის შეცვლა')}
           </Link>
         </div>
       )}

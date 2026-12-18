@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/i18n/core';
 import { Heart } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { cn } from '@/lib/format';
@@ -15,9 +16,9 @@ export default function FavoriteButton({ id, className }: { id: string; classNam
         e.stopPropagation();
         toggleFavorite(id);
       }}
-      aria-label={active ? 'რჩეულებიდან წაშლა' : 'რჩეულებში დამატება'}
+      aria-label={active ? tr('რჩეულებიდან წაშლა') : tr('რჩეულებში დამატება')}
       className={cn(
-        'grid h-9 w-9 place-items-center rounded-full bg-white/95 shadow-sm transition hover:scale-110',
+        'grid h-9 w-9 place-items-center rounded-full bg-surface/95 shadow-sm transition hover:scale-110',
         className,
       )}
     >

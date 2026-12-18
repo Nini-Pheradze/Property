@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/i18n/core';
 import { Check, Inbox, Mail, Phone } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
@@ -44,9 +45,9 @@ export default function InquiryList({ mode }: { mode: 'received' | 'sent' }) {
   return (
     <div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-extrabold sm:text-3xl">{received ? 'შემოსული მოთხოვნები' : 'ჩემი მოთხოვნები'}</h1>
+        <h1 className="text-2xl font-extrabold sm:text-3xl">{received ? tr('შემოსული მოთხოვნები') : tr('ჩემი მოთხოვნები')}</h1>
         {received && (
-          <div className="flex gap-1 rounded-xl border border-line bg-white p-1 text-sm">
+          <div className="flex gap-1 rounded-xl border border-line bg-surface p-1 text-sm">
             {(['', 'new', 'read', 'closed'] as const).map((s) => (
               <button
                 key={s}
@@ -56,7 +57,7 @@ export default function InquiryList({ mode }: { mode: 'received' | 'sent' }) {
                 }}
                 className={cn('rounded-lg px-3 py-1.5 font-medium', filter === s ? 'bg-brand-600 text-white' : 'text-slate-600')}
               >
-                {s ? STATUS[s].label : 'ყველა'}
+                {s ? tr(STATUS[s].label) : tr('ყველა')}
               </button>
             ))}
           </div>
@@ -68,16 +69,16 @@ export default function InquiryList({ mode }: { mode: 'received' | 'sent' }) {
       ) : data.items.length === 0 ? (
         <EmptyState
           icon={<Inbox size={30} />}
-          title={received ? 'მოთხოვნები ჯერ არ არის' : 'ჯერ არავისთვის მოგიწერია'}
+          title={received ? tr('მოთხოვნები ჯერ არ არის') : tr('ჯერ არავისთვის მოგიწერია')}
           text={
             received
-              ? 'როცა ვინმე შენს განცხადებაზე შეტყობინებას გამოგიგზავნის, აქ გამოჩნდება'
-              : 'განცხადების გვერდზე „შეტყობინების გაგზავნით“ დაუკავშირდები მესაკუთრეს ან აგენტს'
+              ? tr('როცა ვინმე შენს განცხადებაზე შეტყობინებას გამოგიგზავნის, აქ გამოჩნდება')
+              : tr('განცხადების გვერდზე „შეტყობინების გაგზავნით“ დაუკავშირდები მესაკუთრეს ან აგენტს')
           }
           action={
             !received && (
               <Link href="/properties" className="btn-primary">
-                განცხადებების ნახვა
+                {tr('განცხადებების ნახვა')}
               </Link>
             )
           }
@@ -96,15 +97,15 @@ export default function InquiryList({ mode }: { mode: 'received' | 'sent' }) {
                     <SafeImage src={i.property.image ?? undefined} alt="" className="h-12 w-16 shrink-0 rounded-lg" />
                     <span className="min-w-0">
                       <span className="line-clamp-1 text-sm font-semibold">{i.property.title}</span>
-                      <span className="text-xs text-muted">{i.property.city}</span>
+                      <span className="text-xs text-muted">{tr(i.property.city)}</span>
                     </span>
                   </Link>
                 ) : (
-                  <span className="text-sm text-muted">განცხადება წაშლილია</span>
+                  <span className="text-sm text-muted">{tr('განცხადება წაშლილია')}</span>
                 )}
                 <div className="flex items-center gap-2">
                   <span className={cn('rounded-md px-2 py-0.5 text-xs font-semibold', STATUS[i.status].className)}>
-                    {STATUS[i.status].label}
+                    {tr(STATUS[i.status].label)}
                   </span>
                   <span className="text-xs text-muted">{timeAgo(i.createdAt)}</span>
                 </div>
@@ -125,7 +126,7 @@ export default function InquiryList({ mode }: { mode: 'received' | 'sent' }) {
                   </div>
                   {i.status !== 'closed' && (
                     <button onClick={() => setStatus(i, 'closed')} className="btn-outline px-3 py-1.5 text-xs">
-                      <Check size={14} /> დახურვა
+                      <Check size={14} /> {tr('დახურვა')}
                     </button>
                   )}
                 </div>

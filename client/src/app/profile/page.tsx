@@ -1,5 +1,6 @@
 'use client';
 
+import { translateServerMessage, tr } from '@/i18n/core';
 import { BadgeCheck, Briefcase, Clock, KeyRound, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
@@ -31,7 +32,7 @@ function ProfileForms() {
       const body = info.accountType === 'agent' ? { ...info, ...agent } : info;
       const res = await api.patch<{ user: User }>('/auth/me', body);
       setUser(res.data.user);
-      toast.success('პროფილი განახლდა');
+      toast.success(tr('პროფილი განახლდა'));
     } catch (err) {
       toast.error(getErrorMessage(err));
     } finally {
@@ -46,7 +47,7 @@ function ProfileForms() {
       const res = await api.patch<{ message: string; user: User }>('/auth/password', pw);
       setUser(res.data.user);
       setPw({ currentPassword: '', newPassword: '' });
-      toast.success(res.data.message);
+      toast.success(translateServerMessage(res.data.message));
     } catch (err) {
       toast.error(getErrorMessage(err));
     } finally {
@@ -67,32 +68,32 @@ function ProfileForms() {
         <div>
           <h1 className="text-2xl font-extrabold">{user!.name}</h1>
           <p className="text-sm text-muted">
-            {user!.email} · წევრი {formatDate(user!.createdAt)}-დან
+            {user!.email} · {tr('წევრი {0}-დან', formatDate(user!.createdAt))}
           </p>
         </div>
       </div>
 
       {!user!.phone && (
         <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-800">
-          დაამატე ტელეფონის ნომერი - ის ავტომატურად ჩაიწერება შენს განცხადებებში.
+          {tr('დაამატე ტელეფონის ნომერი - ის ავტომატურად ჩაიწერება შენს განცხადებებში.')}
         </div>
       )}
 
       <div className="grid gap-6 md:grid-cols-2">
         <form onSubmit={saveInfo} className="card space-y-4 p-6">
           <h2 className="flex items-center gap-2 font-bold">
-            <UserRound size={18} className="text-brand-600" /> პირადი ინფორმაცია
+            <UserRound size={18} className="text-brand-600" /> {tr('პირადი ინფორმაცია')}
           </h2>
           <label className="block">
-            <span className="label">სახელი</span>
+            <span className="label">{tr('სახელი')}</span>
             <input className="input" value={info.name} onChange={(e) => setInfo({ ...info, name: e.target.value })} />
           </label>
           <label className="block">
-            <span className="label">ტელეფონი</span>
+            <span className="label">{tr('ტელეფონი')}</span>
             <input className="input" value={info.phone} onChange={(e) => setInfo({ ...info, phone: e.target.value })} />
           </label>
           <div>
-            <span className="label">ანგარიშის ტიპი</span>
+            <span className="label">{tr('ანგარიშის ტიპი')}</span>
             <Select
               value={info.accountType}
               onChange={(v) => setInfo({ ...info, accountType: v as User['accountType'] })}
@@ -100,17 +101,17 @@ function ProfileForms() {
             />
           </div>
           <button disabled={saving === 'info'} className="btn-primary w-full">
-            {saving === 'info' ? <Spinner className="h-5 w-5 text-white" /> : 'შენახვა'}
+            {saving === 'info' ? <Spinner className="h-5 w-5 text-white" /> : tr('შენახვა')}
           </button>
         </form>
 
         <form onSubmit={savePassword} className="card space-y-4 p-6">
           <h2 className="flex items-center gap-2 font-bold">
-            <KeyRound size={18} className="text-brand-600" /> {user!.hasPassword ? 'პაროლის შეცვლა' : 'პაროლის დაყენება'}
+            <KeyRound size={18} className="text-brand-600" /> {user!.hasPassword ? tr('პაროლის შეცვლა') : tr('პაროლის დაყენება')}
           </h2>
           {user!.hasPassword ? (
             <label className="block">
-              <span className="label">მიმდინარე პაროლი</span>
+              <span className="label">{tr('მიმდინარე პაროლი')}</span>
               <input
                 type="password"
                 className="input"
@@ -120,10 +121,10 @@ function ProfileForms() {
               />
             </label>
           ) : (
-            <p className="text-sm text-muted">Google-ით შემოხვედი. პაროლს თუ დააყენებ, ელ-ფოსტითაც შეძლებ შესვლას.</p>
+            <p className="text-sm text-muted">{tr('Google-ით შემოხვედი. პაროლს თუ დააყენებ, ელ-ფოსტითაც შეძლებ შესვლას.')}</p>
           )}
           <label className="block">
-            <span className="label">ახალი პაროლი</span>
+            <span className="label">{tr('ახალი პაროლი')}</span>
             <input
               type="password"
               className="input"
@@ -134,7 +135,7 @@ function ProfileForms() {
             />
           </label>
           <button disabled={saving === 'pw'} className="btn-primary w-full">
-            {saving === 'pw' ? <Spinner className="h-5 w-5 text-white" /> : user!.hasPassword ? 'პაროლის შეცვლა' : 'პაროლის დაყენება'}
+            {saving === 'pw' ? <Spinner className="h-5 w-5 text-white" /> : user!.hasPassword ? tr('პაროლის შეცვლა') : tr('პაროლის დაყენება')}
           </button>
         </form>
       </div>
@@ -143,25 +144,25 @@ function ProfileForms() {
         <form onSubmit={saveInfo} className="card mt-6 space-y-4 p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 font-bold">
-              <Briefcase size={18} className="text-brand-600" /> აგენტის პროფილი
+              <Briefcase size={18} className="text-brand-600" /> {tr('აგენტის პროფილი')}
             </h2>
             {user!.agentVerified ? (
               <span className="flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-                <BadgeCheck size={14} /> დადასტურებული აგენტი
+                <BadgeCheck size={14} /> {tr('დადასტურებული აგენტი')}
               </span>
             ) : (
               <span className="flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">
-                <Clock size={14} /> ელოდება ადმინის დადასტურებას
+                <Clock size={14} /> {tr('ელოდება ადმინის დადასტურებას')}
               </span>
             )}
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block">
-              <span className="label">სააგენტო</span>
+              <span className="label">{tr('სააგენტო')}</span>
               <input className="input" value={agent.agencyName} onChange={(e) => setAgent({ ...agent, agencyName: e.target.value })} />
             </label>
             <label className="block">
-              <span className="label">ლიცენზიის ნომერი</span>
+              <span className="label">{tr('ლიცენზიის ნომერი')}</span>
               <input
                 className="input"
                 value={agent.licenseNumber}
@@ -170,7 +171,7 @@ function ProfileForms() {
             </label>
           </div>
           <label className="block">
-            <span className="label">ჩემ შესახებ (ჩანს საჯარო პროფილზე)</span>
+            <span className="label">{tr('ჩემ შესახებ (ჩანს საჯარო პროფილზე)')}</span>
             <textarea
               className="input min-h-24"
               maxLength={1000}
@@ -179,7 +180,7 @@ function ProfileForms() {
             />
           </label>
           <button disabled={saving === 'info'} className="btn-primary">
-            {saving === 'info' ? <Spinner className="h-5 w-5 text-white" /> : 'შენახვა'}
+            {saving === 'info' ? <Spinner className="h-5 w-5 text-white" /> : tr('შენახვა')}
           </button>
         </form>
       )}

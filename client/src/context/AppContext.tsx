@@ -6,6 +6,7 @@
  *  - currency: ₾ / $ გადამრთველი (ინახება localStorage-ში)
  *  - favorites: რჩეულების id-ები და გულის ღილაკი
  */
+import { getLang, tr } from '@/i18n/core';
 import { useRouter } from 'next/navigation';
 import {
   createContext,
@@ -65,7 +66,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     api
       .get<Meta>('/meta')
       .then((res) => setMeta(res.data))
-      .catch(() => toast.error('სერვერთან დაკავშირება ვერ მოხერხდა'));
+      .catch(() => toast.error(tr('სერვერთან დაკავშირება ვერ მოხერხდა')));
   }, []);
 
   useEffect(() => {
@@ -88,7 +89,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const toggleFavorite = useCallback(
     async (id: string) => {
       if (!user) {
-        toast('რჩეულებში დასამატებლად შედი სისტემაში');
+        toast(tr('რჩეულებში დასამატებლად შედი სისტემაში'));
         router.push('/login');
         return;
       }
@@ -100,7 +101,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           else ids.delete(id);
           return { userId: user.id, ids };
         });
-        toast.success(res.data.isFavorite ? 'დაემატა რჩეულებში' : 'წაიშალა რჩეულებიდან');
+        toast.success(res.data.isFavorite ? tr('დაემატა რჩეულებში') : tr('წაიშალა რჩეულებიდან'));
       } catch (err) {
         toast.error(getErrorMessage(err));
       }
@@ -116,8 +117,31 @@ export function AppProvider({ children }: { children: ReactNode }) {
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }
 
+// სერვერი ჩამონათვალებს ქართულად აბრუნებს - არჩეულ ენაზე ვთარგმნით (ქალაქების სახელები
+// მნიშვნელობებადაც გამოიყენება, ამიტომ მათ ადგილზე, ჩვენებისას ვთარგმნით)
+let metaCache: { source: Meta; lang: string; result: Meta } | null = null;
+function translateMeta(source: Meta | null): Meta | null {
+  if (!source) return null;
+  if (metaCache?.source === source && metaCache.lang === getLang()) return metaCache.result;
+  const map = <T extends string>(rec: Record<T, string>) =>
+    Object.fromEntries(Object.entries(rec).map(([k, v]) => [k, tr(v as string)])) as Record<T, string>;
+  const result: Meta = {
+    ...source,
+    accountTypes: map(source.accountTypes),
+    dealTypes: map(source.dealTypes),
+    propertyTypes: map(source.propertyTypes),
+    statuses: map(source.statuses),
+    conditions: map(source.conditions),
+    amenities: map(source.amenities),
+    vipLevels: map(source.vipLevels),
+    sortOptions: map(source.sortOptions),
+  };
+  metaCache = { source, lang: getLang(), result };
+  return result;
+}
+
 export function useApp() {
   const ctx = useContext(AppContext);
   if (!ctx) throw new Error('useApp must be used inside AppProvider');
-  return ctx;
+  return { ...ctx, meta: translateMeta(ctx.meta) };
 }

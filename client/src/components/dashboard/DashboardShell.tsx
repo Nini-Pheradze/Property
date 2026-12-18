@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/i18n/core';
 import {
   CreditCard,
   Heart,
@@ -39,10 +40,10 @@ const NAV: NavItem[] = [
 ];
 
 export function panelTitle(u: User) {
-  if (u.role === 'admin') return 'ადმინისტრატორი';
-  if (u.accountType === 'agent') return 'აგენტის პანელი';
-  if (u.accountType === 'owner') return 'მესაკუთრის პანელი';
-  return 'მომხმარებლის პანელი';
+  if (u.role === 'admin') return tr('ადმინისტრატორი');
+  if (u.accountType === 'agent') return tr('აგენტის პანელი');
+  if (u.accountType === 'owner') return tr('მესაკუთრის პანელი');
+  return tr('მომხმარებლის პანელი');
 }
 
 function Sidebar() {
@@ -79,7 +80,7 @@ function Sidebar() {
                 )}
               >
                 {n.icon}
-                {n.label}
+                {tr(n.label)}
               </Link>
             );
           })}

@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/i18n/core';
 import { Heart } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -26,15 +27,15 @@ function FavoritesList() {
 
   return (
     <div>
-      <h1 className="mb-6 text-2xl font-extrabold sm:text-3xl">რჩეულები</h1>
+      <h1 className="mb-6 text-2xl font-extrabold sm:text-3xl">{tr('რჩეულები')}</h1>
       {items && visible.length === 0 ? (
         <EmptyState
           icon={<Heart size={30} />}
-          title="რჩეულები ცარიელია"
-          text="მოწონებულ განცხადებებს გულის ღილაკით შეინახავ და აქ ნახავ"
+          title={tr('რჩეულები ცარიელია')}
+          text={tr('მოწონებულ განცხადებებს გულის ღილაკით შეინახავ და აქ ნახავ')}
           action={
             <Link href="/properties" className="btn-primary">
-              განცხადებების ნახვა
+              {tr('განცხადებების ნახვა')}
             </Link>
           }
         />

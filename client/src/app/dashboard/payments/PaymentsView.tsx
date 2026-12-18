@@ -1,5 +1,6 @@
 'use client';
 
+import { translateServerMessage, tr } from '@/i18n/core';
 import { CircleCheck, CircleX, Clock, CreditCard } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -20,8 +21,8 @@ export const PAYMENT_STATUS = {
 };
 
 export function paymentTitle(p: Payment, vipLabels?: Record<string, string>) {
-  if (p.type === 'listing') return 'განცხადების გამოქვეყნება';
-  return `${vipLabels?.[p.vipLevel ?? ''] ?? 'VIP'} · ${p.days} დღე`;
+  if (p.type === 'listing') return tr('განცხადების გამოქვეყნება');
+  return tr('{0} · {1} დღე', vipLabels?.[p.vipLevel ?? ''] ?? 'VIP', p.days);
 }
 
 function Payments() {
@@ -40,7 +41,7 @@ function Payments() {
     if (handled.current) return;
     handled.current = true;
     if (canceled) {
-      toast('გადახდა გაუქმდა');
+      toast(tr('გადახდა გაუქმდა'));
       router.replace('/dashboard/payments');
       return;
     }
@@ -48,7 +49,7 @@ function Payments() {
     api
       .get<{ message: string; payment: Payment }>(`/payments/verify?session_id=${sessionId}`)
       .then((res) =>
-        res.data.payment.status === 'paid' ? toast.success(res.data.message) : toast(res.data.message),
+        res.data.payment.status === 'paid' ? toast.success(translateServerMessage(res.data.message)) : toast(translateServerMessage(res.data.message)),
       )
       .catch((err) => toast.error(getErrorMessage(err)))
       .finally(() => {
@@ -66,7 +67,7 @@ function Payments() {
     return (
       <div className="card grid place-items-center gap-3 p-16 text-center">
         <PageLoader />
-        <p className="text-muted">გადახდა მოწმდება...</p>
+        <p className="text-muted">{tr('გადახდა მოწმდება...')}</p>
       </div>
     );
   }
@@ -75,30 +76,30 @@ function Payments() {
   const { result } = data;
   return (
     <div>
-      <h1 className="mb-6 text-2xl font-extrabold sm:text-3xl">გადახდები</h1>
+      <h1 className="mb-6 text-2xl font-extrabold sm:text-3xl">{tr('გადახდები')}</h1>
 
       {!meta?.payments.enabled && (
-        <div className="mb-4 rounded-xl border border-line bg-white px-4 py-3 text-sm text-muted">
-          გადახდები ამჟამად გამორთულია - განცხადებები და VIP უფასოა.
+        <div className="mb-4 rounded-xl border border-line bg-surface px-4 py-3 text-sm text-muted">
+          {tr('გადახდები ამჟამად გამორთულია - განცხადებები და VIP უფასოა.')}
         </div>
       )}
 
       {result.items.length === 0 ? (
         <EmptyState
           icon={<CreditCard size={30} />}
-          title="გადახდები ჯერ არ გაქვს"
-          text="აქ გამოჩნდება განცხადების გამოქვეყნებისა და VIP-ის გადახდები"
+          title={tr('გადახდები ჯერ არ გაქვს')}
+          text={tr('აქ გამოჩნდება განცხადების გამოქვეყნებისა და VIP-ის გადახდები')}
         />
       ) : (
         <div className="card overflow-x-auto">
           <table className="w-full min-w-[640px] text-sm">
             <thead className="border-b border-line bg-slate-50 text-left text-xs uppercase text-muted">
               <tr>
-                <th className="px-4 py-3">სერვისი</th>
-                <th className="px-4 py-3">განცხადება</th>
-                <th className="px-4 py-3">თანხა</th>
-                <th className="px-4 py-3">სტატუსი</th>
-                <th className="px-4 py-3">თარიღი</th>
+                <th className="px-4 py-3">{tr('სერვისი')}</th>
+                <th className="px-4 py-3">{tr('განცხადება')}</th>
+                <th className="px-4 py-3">{tr('თანხა')}</th>
+                <th className="px-4 py-3">{tr('სტატუსი')}</th>
+                <th className="px-4 py-3">{tr('თარიღი')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -111,7 +112,7 @@ function Payments() {
                         {p.property.title}
                       </Link>
                     ) : (
-                      <span className="text-muted">წაშლილია</span>
+                      <span className="text-muted">{tr('წაშლილია')}</span>
                     )}
                   </td>
                   <td className="px-4 py-3 font-semibold">{formatAmount(p.amount, p.currency)}</td>
@@ -122,7 +123,7 @@ function Payments() {
                         PAYMENT_STATUS[p.status].className,
                       )}
                     >
-                      {PAYMENT_STATUS[p.status].icon} {PAYMENT_STATUS[p.status].label}
+                      {PAYMENT_STATUS[p.status].icon} {tr(PAYMENT_STATUS[p.status].label)}
                     </span>
                   </td>
                   <td className="px-4 py-3 text-muted">{formatDate(p.paidAt ?? p.createdAt)}</td>

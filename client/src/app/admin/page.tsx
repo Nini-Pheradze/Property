@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/i18n/core';
 import { BadgeCheck, Ban, Building2, CircleCheck, Crown, Eye, Inbox, Search, Shield, Trash2, Users } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
@@ -59,7 +60,7 @@ function PropertiesTab() {
   const setVip = async (p: Property, level: string) => {
     try {
       await api.patch(`/properties/${p.id}/vip`, { level, days: 30 });
-      toast.success('VIP განახლდა');
+      toast.success(tr('VIP განახლდა'));
       load();
     } catch (err) {
       toast.error(getErrorMessage(err));
@@ -70,7 +71,7 @@ function PropertiesTab() {
     if (!deleteFor) return;
     try {
       await api.delete(`/properties/${deleteFor.id}`);
-      toast.success('განცხადება წაიშალა');
+      toast.success(tr('განცხადება წაიშალა'));
       setDeleteFor(null);
       load();
     } catch (err) {
@@ -88,7 +89,7 @@ function PropertiesTab() {
         className="relative mb-4 max-w-md"
       >
         <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-        <input className="input pl-10" placeholder="ძებნა სათაურით, მისამართით..." value={q} onChange={(e) => setQ(e.target.value)} />
+        <input className="input pl-10" placeholder={tr('ძებნა სათაურით, მისამართით...')} value={q} onChange={(e) => setQ(e.target.value)} />
       </form>
 
       {!data ? (
@@ -100,9 +101,9 @@ function PropertiesTab() {
           <table className="w-full min-w-[760px] text-sm">
             <thead className="border-b border-line bg-slate-50 text-left text-xs uppercase text-muted">
               <tr>
-                <th className="px-4 py-3">განცხადება</th>
-                <th className="px-4 py-3">ფასი</th>
-                <th className="px-4 py-3">ნახვები</th>
+                <th className="px-4 py-3">{tr('განცხადება')}</th>
+                <th className="px-4 py-3">{tr('ფასი')}</th>
+                <th className="px-4 py-3">{tr('ნახვები')}</th>
                 <th className="px-4 py-3">VIP</th>
                 <th className="px-4 py-3" />
               </tr>
@@ -116,7 +117,7 @@ function PropertiesTab() {
                       <span className="min-w-0">
                         <span className="line-clamp-1 font-semibold hover:text-brand-600">{p.title}</span>
                         <span className="text-xs text-muted">
-                          {p.city} · {formatDate(p.createdAt)}
+                          {tr(p.city)} · {formatDate(p.createdAt)}
                         </span>
                       </span>
                     </Link>
@@ -135,7 +136,7 @@ function PropertiesTab() {
                     <button
                       onClick={() => setDeleteFor(p)}
                       className="grid h-9 w-9 place-items-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600"
-                      title="წაშლა"
+                      title={tr('წაშლა')}
                     >
                       <Trash2 size={17} />
                     </button>
@@ -148,14 +149,14 @@ function PropertiesTab() {
       )}
       {data && <Pagination page={query.page} pages={data.pages} onChange={(page) => setQuery((q) => ({ ...q, page }))} />}
 
-      <Modal open={Boolean(deleteFor)} onClose={() => setDeleteFor(null)} title="განცხადების წაშლა">
-        <p className="text-sm text-muted">წავშალოთ „{deleteFor?.title}“?</p>
+      <Modal open={Boolean(deleteFor)} onClose={() => setDeleteFor(null)} title={tr('განცხადების წაშლა')}>
+        <p className="text-sm text-muted">{tr('წავშალოთ „{0}“?', deleteFor?.title)}</p>
         <div className="mt-6 flex justify-end gap-2">
           <button onClick={() => setDeleteFor(null)} className="btn-outline">
-            გაუქმება
+            {tr('გაუქმება')}
           </button>
           <button onClick={remove} className="btn-danger">
-            <Trash2 size={16} /> წაშლა
+            <Trash2 size={16} /> {tr('წაშლა')}
           </button>
         </div>
       </Modal>
@@ -193,7 +194,7 @@ function UsersTab({ initialFilter = 'all' }: { initialFilter?: (typeof USER_FILT
   const update = async (u: User, changes: Partial<Pick<User, 'isBlocked' | 'role' | 'agentVerified'>>) => {
     try {
       await api.patch(`/admin/users/${u.id}`, changes);
-      toast.success('მომხმარებელი განახლდა');
+      toast.success(tr('მომხმარებელი განახლდა'));
       load();
     } catch (err) {
       toast.error(getErrorMessage(err));
@@ -210,7 +211,7 @@ function UsersTab({ initialFilter = 'all' }: { initialFilter?: (typeof USER_FILT
         className="relative mb-4 max-w-md"
       >
         <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-        <input className="input pl-10" placeholder="სახელი, ელ-ფოსტა, ტელეფონი..." value={q} onChange={(e) => setQ(e.target.value)} />
+        <input className="input pl-10" placeholder={tr('სახელი, ელ-ფოსტა, ტელეფონი...')} value={q} onChange={(e) => setQ(e.target.value)} />
       </form>
 
       <div className="mb-4 flex flex-wrap gap-2">
@@ -223,7 +224,7 @@ function UsersTab({ initialFilter = 'all' }: { initialFilter?: (typeof USER_FILT
             }}
             className={cn('chip py-1.5', filter === f.key && 'chip-active')}
           >
-            {f.label}
+            {tr(f.label)}
           </button>
         ))}
       </div>
@@ -237,10 +238,10 @@ function UsersTab({ initialFilter = 'all' }: { initialFilter?: (typeof USER_FILT
           <table className="w-full min-w-[720px] text-sm">
             <thead className="border-b border-line bg-slate-50 text-left text-xs uppercase text-muted">
               <tr>
-                <th className="px-4 py-3">მომხმარებელი</th>
-                <th className="px-4 py-3">ტელეფონი</th>
-                <th className="px-4 py-3">ტიპი / როლი</th>
-                <th className="px-4 py-3">სტატუსი</th>
+                <th className="px-4 py-3">{tr('მომხმარებელი')}</th>
+                <th className="px-4 py-3">{tr('ტელეფონი')}</th>
+                <th className="px-4 py-3">{tr('ტიპი / როლი')}</th>
+                <th className="px-4 py-3">{tr('სტატუსი')}</th>
                 <th className="px-4 py-3" />
               </tr>
             </thead>
@@ -259,22 +260,22 @@ function UsersTab({ initialFilter = 'all' }: { initialFilter?: (typeof USER_FILT
                         u.role === 'admin' ? 'bg-brand-50 text-brand-700' : 'bg-slate-100 text-slate-600',
                       )}
                     >
-                      {u.role === 'admin' ? 'ადმინი' : meta?.accountTypes[u.accountType] ?? u.accountType}
+                      {u.role === 'admin' ? tr('ადმინი') : meta?.accountTypes[u.accountType] ?? u.accountType}
                     </span>
                     {u.accountType === 'agent' && (
                       <p className="mt-1 text-xs text-muted">
-                        {u.agencyName || '—'} · {u.licenseNumber || 'ლიცენზიის გარეშე'}
+                        {u.agencyName || '—'} · {u.licenseNumber || tr('ლიცენზიის გარეშე')}
                       </p>
                     )}
                   </td>
                   <td className="px-4 py-3">
                     {u.isBlocked ? (
                       <span className="flex items-center gap-1 text-rose-600">
-                        <Ban size={14} /> დაბლოკილი
+                        <Ban size={14} /> {tr('დაბლოკილი')}
                       </span>
                     ) : (
                       <span className="flex items-center gap-1 text-emerald-600">
-                        <CircleCheck size={14} /> აქტიური
+                        <CircleCheck size={14} /> {tr('აქტიური')}
                       </span>
                     )}
                   </td>
@@ -289,20 +290,20 @@ function UsersTab({ initialFilter = 'all' }: { initialFilter?: (typeof USER_FILT
                               u.agentVerified ? 'bg-slate-100 text-slate-600' : 'bg-brand-600 text-white hover:bg-brand-700',
                             )}
                           >
-                            <BadgeCheck size={14} /> {u.agentVerified ? 'დადასტურების გაუქმება' : 'აგენტის დადასტურება'}
+                            <BadgeCheck size={14} /> {u.agentVerified ? tr('დადასტურების გაუქმება') : tr('აგენტის დადასტურება')}
                           </button>
                         )}
                         <button
                           onClick={() => update(u, { role: u.role === 'admin' ? 'user' : 'admin' })}
                           className="btn-outline px-3 py-1.5 text-xs"
                         >
-                          <Shield size={14} /> {u.role === 'admin' ? 'ადმინის მოხსნა' : 'ადმინად'}
+                          <Shield size={14} /> {u.role === 'admin' ? tr('ადმინის მოხსნა') : tr('ადმინად')}
                         </button>
                         <button
                           onClick={() => update(u, { isBlocked: !u.isBlocked })}
                           className={cn('btn px-3 py-1.5 text-xs', u.isBlocked ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700')}
                         >
-                          {u.isBlocked ? 'განბლოკვა' : 'დაბლოკვა'}
+                          {u.isBlocked ? tr('განბლოკვა') : tr('დაბლოკვა')}
                         </button>
                       </div>
                     )}
@@ -341,11 +342,11 @@ function PaymentsTab() {
     <div>
       <div className="mb-4 grid gap-4 sm:grid-cols-3">
         <div className="card p-5">
-          <p className="text-sm text-muted">შემოსავალი სულ</p>
+          <p className="text-sm text-muted">{tr('შემოსავალი სულ')}</p>
           <p className="text-2xl font-extrabold">{formatAmount(data.stats.revenue)}</p>
         </div>
         <div className="card p-5">
-          <p className="text-sm text-muted">გამოქვეყნების საფასური</p>
+          <p className="text-sm text-muted">{tr('გამოქვეყნების საფასური')}</p>
           <p className="text-2xl font-extrabold">{formatAmount(data.stats.byType.listing)}</p>
         </div>
         <div className="card p-5">
@@ -357,11 +358,11 @@ function PaymentsTab() {
         <table className="w-full min-w-[760px] text-sm">
           <thead className="border-b border-line bg-slate-50 text-left text-xs uppercase text-muted">
             <tr>
-              <th className="px-4 py-3">მომხმარებელი</th>
-              <th className="px-4 py-3">სერვისი</th>
-              <th className="px-4 py-3">თანხა</th>
-              <th className="px-4 py-3">სტატუსი</th>
-              <th className="px-4 py-3">თარიღი</th>
+              <th className="px-4 py-3">{tr('მომხმარებელი')}</th>
+              <th className="px-4 py-3">{tr('სერვისი')}</th>
+              <th className="px-4 py-3">{tr('თანხა')}</th>
+              <th className="px-4 py-3">{tr('სტატუსი')}</th>
+              <th className="px-4 py-3">{tr('თარიღი')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
@@ -373,12 +374,12 @@ function PaymentsTab() {
                 </td>
                 <td className="px-4 py-3">
                   <p>{paymentTitle(p, meta?.vipLevels)}</p>
-                  <p className="line-clamp-1 text-xs text-muted">{p.property?.title ?? 'წაშლილი განცხადება'}</p>
+                  <p className="line-clamp-1 text-xs text-muted">{p.property?.title ?? tr('წაშლილი განცხადება')}</p>
                 </td>
                 <td className="px-4 py-3 font-semibold">{formatAmount(p.amount, p.currency)}</td>
                 <td className="px-4 py-3">
                   <span className={cn('inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold', PAYMENT_STATUS[p.status].className)}>
-                    {PAYMENT_STATUS[p.status].label}
+                    {tr(PAYMENT_STATUS[p.status].label)}
                   </span>
                 </td>
                 <td className="px-4 py-3 text-muted">{formatDate(p.paidAt ?? p.createdAt)}</td>
@@ -387,7 +388,7 @@ function PaymentsTab() {
             {data.items.length === 0 && (
               <tr>
                 <td colSpan={5} className="px-4 py-10 text-center text-muted">
-                  გადახდები ჯერ არ არის
+                  {tr('გადახდები ჯერ არ არის')}
                 </td>
               </tr>
             )}
@@ -415,26 +416,26 @@ function AdminDashboard() {
   return (
     <div className="container-page py-8">
       <h1 className="mb-6 flex items-center gap-2 text-2xl font-extrabold sm:text-3xl">
-        <Shield className="text-brand-600" /> ადმინ-პანელი
+        <Shield className="text-brand-600" /> {tr('ადმინ-პანელი')}
       </h1>
 
       {stats && (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <StatCard icon={<Building2 size={22} />} label="განცხადებები" value={stats.properties.total} color="bg-brand-600" />
+            <StatCard icon={<Building2 size={22} />} label={tr('განცხადებები')} value={stats.properties.total} color="bg-brand-600" />
             <StatCard
               icon={<Users size={22} />}
-              label={`მომხმარებლები (${stats.accountTypes.owner} მეს. · ${stats.accountTypes.agent} აგ.)`}
+              label={tr('მომხმარებლები ({0} მეს. · {1} აგ.)', stats.accountTypes.owner, stats.accountTypes.agent)}
               value={stats.users}
               color="bg-emerald-500"
             />
-            <StatCard icon={<Eye size={22} />} label="ნახვები" value={stats.properties.totalViews} color="bg-amber-500" />
-            <StatCard icon={<Inbox size={22} />} label="მოთხოვნები" value={stats.inquiries} color="bg-rose-500" />
+            <StatCard icon={<Eye size={22} />} label={tr('ნახვები')} value={stats.properties.totalViews} color="bg-amber-500" />
+            <StatCard icon={<Inbox size={22} />} label={tr('მოთხოვნები')} value={stats.inquiries} color="bg-rose-500" />
           </div>
 
           <div className="mt-4 grid gap-4 md:grid-cols-2">
             <div className="card p-5">
-              <h3 className="mb-3 font-semibold">გარიგების ტიპის მიხედვით</h3>
+              <h3 className="mb-3 font-semibold">{tr('გარიგების ტიპის მიხედვით')}</h3>
               {Object.entries(stats.properties.byDealType).map(([k, v]) => (
                 <div key={k} className="mb-2">
                   <div className="mb-1 flex justify-between text-sm">
@@ -452,12 +453,12 @@ function AdminDashboard() {
             </div>
             <div className="card p-5">
               <h3 className="mb-3 flex items-center gap-2 font-semibold">
-                <Crown size={16} className="text-amber-500" /> VIP განცხადებები
+                <Crown size={16} className="text-amber-500" /> {tr('VIP განცხადებები')}
               </h3>
               <div className="grid grid-cols-2 gap-3">
                 {(['super_vip', 'vip_plus', 'vip', 'none'] as VipLevel[]).map((v) => (
                   <div key={v} className="rounded-xl bg-slate-50 p-3">
-                    <div className="mb-1">{v === 'none' ? <span className="text-xs text-muted">ჩვეულებრივი</span> : <VipBadge level={v} />}</div>
+                    <div className="mb-1">{v === 'none' ? <span className="text-xs text-muted">{tr('ჩვეულებრივი')}</span> : <VipBadge level={v} />}</div>
                     <p className="text-xl font-extrabold">{stats.properties.byVipLevel[v]}</p>
                   </div>
                 ))}
@@ -476,18 +477,18 @@ function AdminDashboard() {
           className="mt-4 flex w-full items-center justify-between rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-left text-amber-900"
         >
           <span className="flex items-center gap-2 font-semibold">
-            <BadgeCheck size={18} /> {stats.pendingAgents} აგენტი ელოდება დადასტურებას
+            <BadgeCheck size={18} /> {stats.pendingAgents} {tr('აგენტი ელოდება დადასტურებას')}
           </span>
-          <span className="text-sm underline">ნახვა</span>
+          <span className="text-sm underline">{tr('ნახვა')}</span>
         </button>
       )}
 
       <div className="mb-4 mt-8 flex gap-1 border-b border-line">
         {(
           [
-            ['properties', 'განცხადებები'],
-            ['users', 'მომხმარებლები'],
-            ['payments', 'გადახდები'],
+            ['properties', tr('განცხადებები')],
+            ['users', tr('მომხმარებლები')],
+            ['payments', tr('გადახდები')],
           ] as const
         ).map(([k, label]) => (
           <button

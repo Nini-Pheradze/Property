@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/i18n/core';
 import { Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -39,13 +40,13 @@ export default function HeroSearch() {
 
       <div className="container-page relative py-14 sm:py-20">
         <h1 className="max-w-2xl text-3xl font-extrabold text-white sm:text-5xl">
-          იპოვე შენი <span className="text-sky-300">ახალი სახლი</span>
+          {tr('იპოვე შენი')} <span className="text-sky-300">{tr('ახალი სახლი')}</span>
         </h1>
-        <p className="mt-3 max-w-xl text-base text-slate-300 sm:text-lg">
-          ათასობით ბინა, სახლი და კომერციული ფართი მთელ საქართველოში
+        <p className="mt-3 max-w-xl text-base text-white/75 sm:text-lg">
+          {tr('ათასობით ბინა, სახლი და კომერციული ფართი მთელ საქართველოში')}
         </p>
 
-        <form onSubmit={search} className="mt-8 rounded-2xl bg-white p-3 shadow-2xl shadow-black/20 sm:p-4">
+        <form onSubmit={search} className="mt-8 rounded-2xl bg-surface p-3 shadow-2xl shadow-black/20 sm:p-4">
           <div className="mb-3 flex gap-1 border-b border-line">
             {TABS.map((t) => (
               <button
@@ -59,7 +60,7 @@ export default function HeroSearch() {
                     : 'border-transparent text-slate-500 hover:text-ink',
                 )}
               >
-                {t.label}
+                {tr(t.label)}
               </button>
             ))}
           </div>
@@ -69,14 +70,14 @@ export default function HeroSearch() {
               value={propertyType}
               onChange={setPropertyType}
               options={meta?.propertyTypes ?? {}}
-              placeholder="ქონების ტიპი"
+              placeholder={tr('ქონების ტიპი')}
             />
-            <Select value={city} onChange={setCity} options={Object.keys(meta?.cities ?? {})} placeholder="ქალაქი" />
+            <Select value={city} onChange={setCity} options={Object.keys(meta?.cities ?? {})} placeholder={tr('ქალაქი')} />
             <div className="flex items-center gap-2">
               <input
                 className="input"
                 inputMode="numeric"
-                placeholder={`ფასი დან ${currency === 'USD' ? '$' : '₾'}`}
+                placeholder={tr('ფასი დან {0}', currency === 'USD' ? '$' : '₾')}
                 value={minPrice}
                 onChange={(e) => setMinPrice(e.target.value.replace(/\D/g, ''))}
               />
@@ -84,28 +85,28 @@ export default function HeroSearch() {
               <input
                 className="input"
                 inputMode="numeric"
-                placeholder="მდე"
+                placeholder={tr('მდე')}
                 value={maxPrice}
                 onChange={(e) => setMaxPrice(e.target.value.replace(/\D/g, ''))}
               />
             </div>
             <button type="submit" className="btn-primary h-11 px-6">
-              <Search size={18} /> ძებნა
+              <Search size={18} /> {tr('ძებნა')}
             </button>
           </div>
         </form>
 
         <div className="mt-5 flex flex-wrap items-center gap-2 text-sm">
-          <span className="text-slate-400">პოპულარული:</span>
+          <span className="text-white/60">{tr('პოპულარული:')}</span>
           {POPULAR.map((d) => (
             <button
               key={d}
               onClick={() =>
                 router.push(`/properties?${toQuery({ dealType, district: d, city: d.includes('ბათუმი') ? 'ბათუმი' : 'თბილისი' })}`)
               }
-              className="rounded-full border border-white/20 px-3 py-1 text-slate-200 transition hover:border-white hover:text-white"
+              className="rounded-full border border-white/20 px-3 py-1 text-white/85 transition hover:border-white hover:text-white"
             >
-              {d}
+              {tr(d)}
             </button>
           ))}
         </div>

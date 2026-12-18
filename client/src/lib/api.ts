@@ -1,3 +1,4 @@
+import { translateServerMessage, tr } from '@/i18n/core';
 import axios, { AxiosError } from 'axios';
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
@@ -14,13 +15,14 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-/** სერვერის შეცდომის ტექსტს აბრუნებს (ქართულად, როგორც სერვერი აგზავნის) */
+/** სერვერის შეცდომის ტექსტს აბრუნებს (სერვერი ქართულად აგზავნის, აქ არჩეულ ენაზე ითარგმნება) */
 export function getErrorMessage(error: unknown): string {
   if (error instanceof AxiosError) {
-    if (!error.response) return 'სერვერთან დაკავშირება ვერ მოხერხდა';
-    return (error.response.data as { message?: string })?.message ?? 'დაფიქსირდა შეცდომა';
+    if (!error.response) return tr('სერვერთან დაკავშირება ვერ მოხერხდა');
+    const message = (error.response.data as { message?: string })?.message;
+    return message ? translateServerMessage(message) : tr('დაფიქსირდა შეცდომა');
   }
-  return 'დაფიქსირდა შეცდომა';
+  return tr('დაფიქსირდა შეცდომა');
 }
 
 /** ობიექტს გადააქცევს query string-ად (ცარიელ მნიშვნელობებს გამოტოვებს) */

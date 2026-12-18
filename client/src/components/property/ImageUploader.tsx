@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/i18n/core';
 import { ImagePlus, Star, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import toast from 'react-hot-toast';
@@ -18,7 +19,7 @@ export default function ImageUploader({ images, onChange }: { images: string[]; 
   const upload = async (files: FileList | null) => {
     if (!files?.length) return;
     const list = Array.from(files).slice(0, MAX - images.length);
-    if (!list.length) return toast.error(`მაქსიმუმ ${MAX} ფოტო`);
+    if (!list.length) return toast.error(tr('მაქსიმუმ {0} ფოტო', MAX));
 
     const form = new FormData();
     list.forEach((f) => form.append('images', f));
@@ -62,13 +63,13 @@ export default function ImageUploader({ images, onChange }: { images: string[]; 
         {uploading ? (
           <Spinner />
         ) : (
-          <span className="grid h-12 w-12 place-items-center rounded-xl bg-white text-brand-600 shadow-sm">
+          <span className="grid h-12 w-12 place-items-center rounded-xl bg-surface text-brand-600 shadow-sm">
             <ImagePlus size={24} />
           </span>
         )}
-        <span className="font-semibold">{uploading ? 'იტვირთება...' : 'აირჩიე ან ჩააგდე ფოტოები'}</span>
+        <span className="font-semibold">{uploading ? tr('იტვირთება...') : tr('აირჩიე ან ჩააგდე ფოტოები')}</span>
         <span className="text-xs text-muted">
-          JPG, PNG, WEBP · მაქს. 5MB · {images.length}/{MAX}
+          {tr('JPG, PNG, WEBP · მაქს. 5MB ·')} {images.length}/{MAX}
         </span>
       </button>
       <input
@@ -87,7 +88,7 @@ export default function ImageUploader({ images, onChange }: { images: string[]; 
               <SafeImage src={src} alt="" className="h-full w-full" />
               {i === 0 && (
                 <span className="absolute left-2 top-2 rounded-md bg-brand-600 px-2 py-0.5 text-[11px] font-bold text-white">
-                  მთავარი
+                  {tr('მთავარი ფოტო')}
                 </span>
               )}
               <div className="absolute inset-x-0 bottom-0 flex justify-end gap-1 bg-gradient-to-t from-black/60 to-transparent p-2 opacity-0 transition group-hover:opacity-100 max-sm:opacity-100">
@@ -95,8 +96,8 @@ export default function ImageUploader({ images, onChange }: { images: string[]; 
                   <button
                     type="button"
                     onClick={() => makeCover(i)}
-                    title="მთავარ ფოტოდ დაყენება"
-                    className="grid h-8 w-8 place-items-center rounded-lg bg-white/90 text-amber-500 hover:bg-white"
+                    title={tr('მთავარ ფოტოდ დაყენება')}
+                    className="grid h-8 w-8 place-items-center rounded-lg bg-surface/90 text-amber-500 hover:bg-surface"
                   >
                     <Star size={16} />
                   </button>
@@ -104,8 +105,8 @@ export default function ImageUploader({ images, onChange }: { images: string[]; 
                 <button
                   type="button"
                   onClick={() => remove(i)}
-                  title="წაშლა"
-                  className="grid h-8 w-8 place-items-center rounded-lg bg-white/90 text-rose-600 hover:bg-white"
+                  title={tr('წაშლა')}
+                  className="grid h-8 w-8 place-items-center rounded-lg bg-surface/90 text-rose-600 hover:bg-surface"
                 >
                   <Trash2 size={16} />
                 </button>

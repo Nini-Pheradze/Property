@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/i18n/core';
 import { RotateCcw, Search, X } from 'lucide-react';
 import { useState } from 'react';
 import { Select } from '@/components/ui';
@@ -106,14 +107,14 @@ export default function Filters({
       className="flex min-h-0 flex-1 flex-col"
     >
       <div className="flex items-center justify-between border-b border-line px-5 py-4">
-        <h2 className="text-lg font-bold">ფილტრი</h2>
+        <h2 className="text-lg font-bold">{tr('ფილტრი')}</h2>
         <div className="flex items-center gap-1">
           <button
             type="button"
             onClick={() => setF(EMPTY)}
             className="flex items-center gap-1 rounded-lg px-2 py-1 text-sm text-muted hover:text-brand-600"
           >
-            <RotateCcw size={14} /> გასუფთავება
+            <RotateCcw size={14} /> {tr('გასუფთავება')}
           </button>
           {onClose && (
             <button type="button" onClick={onClose} className="grid h-9 w-9 place-items-center rounded-full hover:bg-slate-100">
@@ -128,16 +129,16 @@ export default function Filters({
           <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             className="input pl-10"
-            placeholder="ძებნა: ქუჩა, უბანი, სიტყვა..."
+            placeholder={tr('ძებნა: ქუჩა, უბანი, სიტყვა...')}
             value={f.q}
             onChange={(e) => set('q', e.target.value)}
           />
         </div>
 
         <div>
-          <span className="label">გარიგების ტიპი</span>
+          <span className="label">{tr('გარიგების ტიპი')}</span>
           <div className="flex flex-wrap gap-2">
-            {[['', 'ყველა'], ...Object.entries(meta?.dealTypes ?? {})].map(([k, v]) => (
+            {[['', tr('ყველა')], ...Object.entries(meta?.dealTypes ?? {})].map(([k, v]) => (
               <button
                 type="button"
                 key={k}
@@ -151,57 +152,57 @@ export default function Filters({
         </div>
 
         <div>
-          <span className="label">ქონების ტიპი</span>
+          <span className="label">{tr('ქონების ტიპი')}</span>
           <Select
             value={f.propertyType}
             onChange={(v) => set('propertyType', v)}
             options={meta?.propertyTypes ?? {}}
-            placeholder="ყველა"
+            placeholder={tr('ყველა')}
           />
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <span className="label">ქალაქი</span>
+            <span className="label">{tr('ქალაქი')}</span>
             <Select
               value={f.city}
               onChange={(v) => setF((prev) => ({ ...prev, city: v, district: '' }))}
               options={Object.keys(meta?.cities ?? {})}
-              placeholder="ყველა"
+              placeholder={tr('ყველა')}
             />
           </div>
           <div>
-            <span className="label">უბანი</span>
+            <span className="label">{tr('უბანი')}</span>
             <Select
               value={f.district}
               onChange={(v) => set('district', v)}
               options={districts}
-              placeholder="ყველა"
+              placeholder={tr('ყველა')}
               disabled={districts.length === 0}
             />
           </div>
         </div>
 
         <div>
-          <span className="label">ფასი ({symbol})</span>
+          <span className="label">{tr('ფასი ({0})', symbol)}</span>
           <div className="flex items-center gap-2">
-            <NumberInput value={f.minPrice} onChange={(v) => set('minPrice', v)} placeholder="დან" />
+            <NumberInput value={f.minPrice} onChange={(v) => set('minPrice', v)} placeholder={tr('დან')} />
             <span className="text-slate-300">–</span>
-            <NumberInput value={f.maxPrice} onChange={(v) => set('maxPrice', v)} placeholder="მდე" />
+            <NumberInput value={f.maxPrice} onChange={(v) => set('maxPrice', v)} placeholder={tr('მდე')} />
           </div>
         </div>
 
         <div>
-          <span className="label">ფართი (მ²)</span>
+          <span className="label">{tr('ფართი (მ²)')}</span>
           <div className="flex items-center gap-2">
-            <NumberInput value={f.minArea} onChange={(v) => set('minArea', v)} placeholder="დან" />
+            <NumberInput value={f.minArea} onChange={(v) => set('minArea', v)} placeholder={tr('დან')} />
             <span className="text-slate-300">–</span>
-            <NumberInput value={f.maxArea} onChange={(v) => set('maxArea', v)} placeholder="მდე" />
+            <NumberInput value={f.maxArea} onChange={(v) => set('maxArea', v)} placeholder={tr('მდე')} />
           </div>
         </div>
 
         <div>
-          <span className="label">ოთახები</span>
+          <span className="label">{tr('ოთახები')}</span>
           <div className="flex gap-2">
             {ROOMS.map((r) => (
               <button
@@ -218,22 +219,22 @@ export default function Filters({
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <span className="label">სტატუსი</span>
-            <Select value={f.status} onChange={(v) => set('status', v)} options={meta?.statuses ?? {}} placeholder="ყველა" />
+            <span className="label">{tr('სტატუსი')}</span>
+            <Select value={f.status} onChange={(v) => set('status', v)} options={meta?.statuses ?? {}} placeholder={tr('ყველა')} />
           </div>
           <div>
-            <span className="label">მდგომარეობა</span>
+            <span className="label">{tr('მდგომარეობა')}</span>
             <Select
               value={f.condition}
               onChange={(v) => set('condition', v)}
               options={meta?.conditions ?? {}}
-              placeholder="ყველა"
+              placeholder={tr('ყველა')}
             />
           </div>
         </div>
 
         <div>
-          <span className="label">კეთილმოწყობა</span>
+          <span className="label">{tr('კეთილმოწყობა')}</span>
           <div className="flex flex-wrap gap-2">
             {Object.entries(meta?.amenities ?? {}).map(([k, v]) => (
               <button
@@ -251,7 +252,7 @@ export default function Filters({
 
       <div className="border-t border-line p-4">
         <button type="submit" className="btn-primary w-full py-3">
-          <Search size={18} /> ძებნა
+          <Search size={18} /> {tr('ძებნა')}
         </button>
       </div>
     </form>

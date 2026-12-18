@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '@/i18n/core';
 import { ChevronLeft, ChevronRight, House, LoaderCircle } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { cn } from '@/lib/format';
@@ -98,8 +99,8 @@ export function Pagination({
       <button
         disabled={page <= 1}
         onClick={() => onChange(page - 1)}
-        className={cn(base, 'border border-line bg-white disabled:opacity-40')}
-        aria-label="წინა"
+        className={cn(base, 'border border-line bg-surface disabled:opacity-40')}
+        aria-label={tr('წინა')}
       >
         <ChevronLeft size={18} />
       </button>
@@ -114,7 +115,7 @@ export function Pagination({
             onClick={() => onChange(n)}
             className={cn(
               base,
-              n === page ? 'bg-brand-600 text-white' : 'border border-line bg-white hover:border-brand-600',
+              n === page ? 'bg-brand-600 text-white' : 'border border-line bg-surface hover:border-brand-600',
             )}
           >
             {n}
@@ -124,8 +125,8 @@ export function Pagination({
       <button
         disabled={page >= pages}
         onClick={() => onChange(page + 1)}
-        className={cn(base, 'border border-line bg-white disabled:opacity-40')}
-        aria-label="შემდეგი"
+        className={cn(base, 'border border-line bg-surface disabled:opacity-40')}
+        aria-label={tr('შემდეგი')}
       >
         <ChevronRight size={18} />
       </button>
@@ -149,7 +150,8 @@ export function Select({
   className?: string;
   disabled?: boolean;
 }) {
-  const entries = Array.isArray(options) ? options.map((o) => [o, o]) : Object.entries(options);
+  // მასივის მნიშვნელობები (ქალაქები, უბნები) ქართულად იგზავნება, ეკრანზე კი ითარგმნება
+  const entries = Array.isArray(options) ? options.map((o) => [o, tr(o)]) : Object.entries(options);
   return (
     <select
       value={value}
@@ -187,8 +189,8 @@ export function Modal({
 }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-slate-900/50 p-4" onClick={onClose}>
-      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" onClick={onClose}>
+      <div className="w-full max-w-md rounded-2xl bg-surface p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <h3 className="mb-4 text-lg font-bold">{title}</h3>
         {children}
       </div>

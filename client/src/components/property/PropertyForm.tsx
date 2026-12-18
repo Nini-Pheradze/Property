@@ -1,5 +1,6 @@
 'use client';
 
+import { getLang, tr } from '@/i18n/core';
 import {
   Building2,
   Check,
@@ -136,15 +137,15 @@ export default function PropertyForm({ initial, propertyId }: { initial?: Proper
 
   /** ყოველი ნაბიჯის შემოწმება შემდეგზე გადასვლამდე */
   const validateStep = (): string | null => {
-    if (step === 0 && (!form.dealType || !form.propertyType)) return 'აირჩიე გარიგების და ქონების ტიპი';
-    if (step === 1 && (!form.city || form.street.trim().length < 2)) return 'მიუთითე ქალაქი და მისამართი';
+    if (step === 0 && (!form.dealType || !form.propertyType)) return tr('აირჩიე გარიგების და ქონების ტიპი');
+    if (step === 1 && (!form.city || form.street.trim().length < 2)) return tr('მიუთითე ქალაქი და მისამართი');
     if (step === 2) {
-      if (!form.area) return 'მიუთითე ფართი';
-      if (form.title.trim().length < 5) return 'სათაური მინიმუმ 5 სიმბოლო';
+      if (!form.area) return tr('მიუთითე ფართი');
+      if (form.title.trim().length < 5) return tr('სათაური მინიმუმ 5 სიმბოლო');
     }
     if (step === 4) {
-      if (!form.price) return 'მიუთითე ფასი';
-      if (form.contactName.trim().length < 2 || form.contactPhone.trim().length < 9) return 'მიუთითე საკონტაქტო ინფორმაცია';
+      if (!form.price) return tr('მიუთითე ფასი');
+      if (form.contactName.trim().length < 2 || form.contactPhone.trim().length < 9) return tr('მიუთითე საკონტაქტო ინფორმაცია');
     }
     return null;
   };
@@ -158,12 +159,22 @@ export default function PropertyForm({ initial, propertyId }: { initial?: Proper
 
   const autoTitle = () => {
     if (!meta || !form.dealType || !form.propertyType) return;
-    const parts = [
-      meta.dealTypes[form.dealType],
-      form.rooms && showRooms ? `${form.rooms} ოთახიანი` : '',
-      meta.propertyTypes[form.propertyType].toLowerCase(),
-      form.district ? locative(form.district) : form.city ? locative(form.city) : '',
-    ];
+    const place = form.district || form.city;
+    // meta უკვე არჩეულ ენაზეა: "იყიდება 3 ოთახიანი ბინა ვაკეში" / "For sale 3-room apartment in Vake"
+    const parts =
+      getLang() === 'en'
+        ? [
+            meta.dealTypes[form.dealType],
+            form.rooms && showRooms ? `${form.rooms}-room` : '',
+            meta.propertyTypes[form.propertyType].toLowerCase(),
+            place ? `in ${tr(place)}` : '',
+          ]
+        : [
+            meta.dealTypes[form.dealType],
+            form.rooms && showRooms ? `${form.rooms} ოთახიანი` : '',
+            meta.propertyTypes[form.propertyType].toLowerCase(),
+            place ? locative(place) : '',
+          ];
     set('title', parts.filter(Boolean).join(' '));
   };
 
@@ -180,7 +191,7 @@ export default function PropertyForm({ initial, propertyId }: { initial?: Proper
 
       // გამოქვეყნება ფასიანია -> Stripe-ის გადახდის გვერდზე გადავდივართ
       if (!isEdit && created.listingStatus === 'pending_payment') {
-        toast.success('განცხადება შენახულია - გადადიხარ გადახდის გვერდზე...');
+        toast.success(tr('განცხადება შენახულია - გადადიხარ გადახდის გვერდზე...'));
         try {
           await startListingPayment(created.id);
         } catch (err) {
@@ -190,7 +201,7 @@ export default function PropertyForm({ initial, propertyId }: { initial?: Proper
         return;
       }
 
-      toast.success(isEdit ? 'ცვლილებები შენახულია' : 'განცხადება დაემატა!');
+      toast.success(isEdit ? tr('ცვლილებები შენახულია') : tr('განცხადება დაემატა!'));
       router.push(`/properties/${created.id}`);
     } catch (err) {
       toast.error(getErrorMessage(err));
@@ -201,7 +212,7 @@ export default function PropertyForm({ initial, propertyId }: { initial?: Proper
 
   return (
     <div className="container-page max-w-4xl py-8">
-      <h1 className="text-2xl font-extrabold sm:text-3xl">{isEdit ? 'განცხადების რედაქტირება' : 'განცხადების დამატება'}</h1>
+      <h1 className="text-2xl font-extrabold sm:text-3xl">{isEdit ? tr('განცხადების რედაქტირება') : tr('განცხადების დამატება')}</h1>
 
       {/* ნაბიჯები */}
       <ol className="mt-6 flex gap-2 overflow-x-auto pb-1">
@@ -214,18 +225,18 @@ export default function PropertyForm({ initial, propertyId }: { initial?: Proper
                 'flex items-center gap-2 rounded-full py-1.5 pl-1.5 pr-3.5 text-sm font-semibold transition',
                 i === step && 'bg-brand-600 text-white',
                 i < step && 'bg-brand-50 text-brand-700 hover:bg-brand-100',
-                i > step && 'bg-white text-slate-400',
+                i > step && 'bg-surface text-slate-400',
               )}
             >
               <span
                 className={cn(
                   'grid h-6 w-6 place-items-center rounded-full text-xs',
-                  i === step ? 'bg-white text-brand-700' : i < step ? 'bg-brand-600 text-white' : 'bg-slate-100',
+                  i === step ? 'bg-surface text-brand-700' : i < step ? 'bg-brand-600 text-white' : 'bg-slate-100',
                 )}
               >
                 {i < step ? <Check size={14} strokeWidth={3} /> : i + 1}
               </span>
-              {s}
+              {tr(s)}
             </button>
             {i < STEPS.length - 1 && <span className="h-px w-4 bg-line" />}
           </li>
@@ -237,7 +248,7 @@ export default function PropertyForm({ initial, propertyId }: { initial?: Proper
         {step === 0 && (
           <div className="space-y-7">
             <div>
-              <span className="label">გარიგების ტიპი</span>
+              <span className="label">{tr('გარიგების ტიპი')}</span>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {Object.entries(meta?.dealTypes ?? {}).map(([k, v]) => (
                   <button
@@ -255,7 +266,7 @@ export default function PropertyForm({ initial, propertyId }: { initial?: Proper
               </div>
             </div>
             <div>
-              <span className="label">ქონების ტიპი</span>
+              <span className="label">{tr('ქონების ტიპი')}</span>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {Object.entries(meta?.propertyTypes ?? {}).map(([k, v]) => (
                   <button
@@ -280,21 +291,21 @@ export default function PropertyForm({ initial, propertyId }: { initial?: Proper
             {form.propertyType !== 'land' && (
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <span className="label">სტატუსი</span>
+                  <span className="label">{tr('სტატუსი')}</span>
                   <Select
                     value={form.status ?? ''}
                     onChange={(v) => set('status', (v || null) as PropertyInput['status'])}
                     options={meta?.statuses ?? {}}
-                    placeholder="არ არის მითითებული"
+                    placeholder={tr('არ არის მითითებული')}
                   />
                 </div>
                 <div>
-                  <span className="label">მდგომარეობა</span>
+                  <span className="label">{tr('მდგომარეობა')}</span>
                   <Select
                     value={form.condition ?? ''}
                     onChange={(v) => set('condition', (v || null) as PropertyInput['condition'])}
                     options={meta?.conditions ?? {}}
-                    placeholder="არ არის მითითებული"
+                    placeholder={tr('არ არის მითითებული')}
                   />
                 </div>
               </div>
@@ -307,36 +318,36 @@ export default function PropertyForm({ initial, propertyId }: { initial?: Proper
           <div className="space-y-5">
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <span className="label">ქალაქი *</span>
+                <span className="label">{tr('ქალაქი *')}</span>
                 <Select
                   value={form.city}
                   onChange={(v) => setForm((f) => ({ ...f, city: v, district: null }))}
                   options={Object.keys(meta?.cities ?? {})}
-                  placeholder="აირჩიე ქალაქი"
+                  placeholder={tr('აირჩიე ქალაქი')}
                 />
               </div>
               <div>
-                <span className="label">უბანი</span>
+                <span className="label">{tr('უბანი')}</span>
                 <Select
                   value={form.district ?? ''}
                   onChange={(v) => set('district', v || null)}
                   options={districts}
-                  placeholder={districts.length ? 'აირჩიე უბანი' : '—'}
+                  placeholder={districts.length ? tr('აირჩიე უბანი') : '—'}
                   disabled={!districts.length}
                 />
               </div>
             </div>
             <label className="block">
-              <span className="label">მისამართი *</span>
+              <span className="label">{tr('მისამართი *')}</span>
               <input
                 className="input"
-                placeholder="მაგ. ჭავჭავაძის გამზ. 45"
+                placeholder={tr('მაგ. ჭავჭავაძის გამზ. 45')}
                 value={form.street}
                 onChange={(e) => set('street', e.target.value)}
               />
             </label>
             <div>
-              <span className="label">მონიშნე რუკაზე (არასავალდებულო)</span>
+              <span className="label">{tr('მონიშნე რუკაზე (არასავალდებულო)')}</span>
               <LocationPicker lat={form.lat} lng={form.lng} onChange={(lat, lng) => setForm((f) => ({ ...f, lat, lng }))} />
               {form.lat !== null && (
                 <p className="mt-2 text-xs text-muted">
@@ -351,25 +362,25 @@ export default function PropertyForm({ initial, propertyId }: { initial?: Proper
         {step === 2 && (
           <div className="space-y-6">
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-              <NumField label="ფართი *" value={form.area} onChange={(v) => set('area', v ?? '')} suffix="მ²" />
+              <NumField label={tr('ფართი *')} value={form.area} onChange={(v) => set('area', v ?? '')} suffix={tr('მ²')} />
               {showRooms && (
                 <>
-                  <NumField label="ოთახები" value={form.rooms} onChange={(v) => set('rooms', v)} />
-                  <NumField label="საძინებლები" value={form.bedrooms} onChange={(v) => set('bedrooms', v)} />
-                  <NumField label="სველი წერტილები" value={form.bathrooms} onChange={(v) => set('bathrooms', v)} />
+                  <NumField label={tr('ოთახები')} value={form.rooms} onChange={(v) => set('rooms', v)} />
+                  <NumField label={tr('საძინებლები')} value={form.bedrooms} onChange={(v) => set('bedrooms', v)} />
+                  <NumField label={tr('სველი წერტილები')} value={form.bathrooms} onChange={(v) => set('bathrooms', v)} />
                 </>
               )}
               {showFloors && (
                 <>
-                  <NumField label="სართული" value={form.floor} onChange={(v) => set('floor', v)} />
-                  <NumField label="სართულიანობა" value={form.totalFloors} onChange={(v) => set('totalFloors', v)} />
+                  <NumField label={tr('სართული')} value={form.floor} onChange={(v) => set('floor', v)} />
+                  <NumField label={tr('სართულიანობა')} value={form.totalFloors} onChange={(v) => set('totalFloors', v)} />
                 </>
               )}
             </div>
 
             {form.propertyType !== 'land' && (
               <div>
-                <span className="label">კეთილმოწყობა</span>
+                <span className="label">{tr('კეთილმოწყობა')}</span>
                 <div className="flex flex-wrap gap-2">
                   {Object.entries(meta?.amenities ?? {}).map(([k, v]) => {
                     const on = form.amenities.includes(k);
@@ -393,29 +404,29 @@ export default function PropertyForm({ initial, propertyId }: { initial?: Proper
 
             <div>
               <div className="mb-1.5 flex items-center justify-between">
-                <span className="label mb-0">სათაური *</span>
+                <span className="label mb-0">{tr('სათაური *')}</span>
                 <button
                   type="button"
                   onClick={autoTitle}
                   className="flex items-center gap-1 text-xs font-semibold text-brand-600 hover:text-brand-700"
                 >
-                  <Sparkles size={14} /> ავტომატურად შევსება
+                  <Sparkles size={14} /> {tr('ავტომატურად შევსება')}
                 </button>
               </div>
               <input
                 className="input"
                 maxLength={120}
-                placeholder="მაგ. იყიდება 3 ოთახიანი ბინა ვაკეში"
+                placeholder={tr('მაგ. იყიდება 3 ოთახიანი ბინა ვაკეში')}
                 value={form.title}
                 onChange={(e) => set('title', e.target.value)}
               />
             </div>
             <label className="block">
-              <span className="label">აღწერა</span>
+              <span className="label">{tr('აღწერა')}</span>
               <textarea
                 className="input min-h-36 resize-y"
                 maxLength={5000}
-                placeholder="აღწერე ქონება: ხედი, რემონტი, ინფრასტრუქტურა..."
+                placeholder={tr('აღწერე ქონება: ხედი, რემონტი, ინფრასტრუქტურა...')}
                 value={form.description}
                 onChange={(e) => set('description', e.target.value)}
               />
@@ -427,7 +438,7 @@ export default function PropertyForm({ initial, propertyId }: { initial?: Proper
         {step === 3 && (
           <div>
             <p className="mb-4 text-sm text-muted">
-              ფოტოებიანი განცხადება გაცილებით მეტ ნახვას იღებს. პირველი ფოტო იქნება მთავარი.
+              {tr('ფოტოებიანი განცხადება გაცილებით მეტ ნახვას იღებს. პირველი ფოტო იქნება მთავარი.')}
             </p>
             <ImageUploader images={form.images} onChange={(images) => set('images', images)} />
           </div>
@@ -438,12 +449,11 @@ export default function PropertyForm({ initial, propertyId }: { initial?: Proper
           <div className="space-y-6">
             {!isEdit && meta?.payments.enabled && meta.payments.listingFee > 0 && user?.role !== 'admin' && (
               <div className="rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-800">
-                განცხადების გამოქვეყნების საფასური: <b>{meta.payments.listingFee} ₾</b>. „გამოქვეყნებაზე“ დაჭერის შემდეგ
-                გადახვალ Stripe-ის უსაფრთხო გადახდის გვერდზე.
+                {tr('განცხადების გამოქვეყნების საფასური:')} <b>{meta.payments.listingFee} ₾</b>{tr('. „გამოქვეყნებაზე“ დაჭერის შემდეგ გადახვალ Stripe-ის უსაფრთხო გადახდის გვერდზე.')}
               </div>
             )}
             <div>
-              <span className="label">ფასი *</span>
+              <span className="label">{tr('ფასი *')}</span>
               <div className="flex gap-2">
                 <input
                   className="input text-lg font-semibold"
@@ -463,7 +473,7 @@ export default function PropertyForm({ initial, propertyId }: { initial?: Proper
                       onClick={() => set('currency', c)}
                       className={cn(
                         'rounded-lg px-4 font-bold transition',
-                        form.currency === c ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-500',
+                        form.currency === c ? 'bg-surface text-brand-700 shadow-sm' : 'text-slate-500',
                       )}
                     >
                       {c === 'USD' ? '$' : '₾'}
@@ -471,16 +481,16 @@ export default function PropertyForm({ initial, propertyId }: { initial?: Proper
                   ))}
                 </div>
               </div>
-              {form.dealType === 'rent' && <p className="mt-1.5 text-xs text-muted">თვიური ქირა</p>}
-              {form.dealType === 'daily' && <p className="mt-1.5 text-xs text-muted">ფასი ერთ დღეზე</p>}
+              {form.dealType === 'rent' && <p className="mt-1.5 text-xs text-muted">{tr('თვიური ქირა')}</p>}
+              {form.dealType === 'daily' && <p className="mt-1.5 text-xs text-muted">{tr('ფასი ერთ დღეზე')}</p>}
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block">
-                <span className="label">საკონტაქტო სახელი *</span>
+                <span className="label">{tr('საკონტაქტო სახელი *')}</span>
                 <input className="input" value={form.contactName} onChange={(e) => set('contactName', e.target.value)} />
               </label>
               <label className="block">
-                <span className="label">ტელეფონი *</span>
+                <span className="label">{tr('ტელეფონი *')}</span>
                 <input
                   className="input"
                   placeholder="555 12 34 56"
@@ -498,20 +508,20 @@ export default function PropertyForm({ initial, propertyId }: { initial?: Proper
             onClick={() => setStep((s) => Math.max(0, s - 1))}
             className={cn('btn-outline', step === 0 && 'invisible')}
           >
-            <ChevronLeft size={18} /> უკან
+            <ChevronLeft size={18} /> {tr('უკან')}
           </button>
           {step < STEPS.length - 1 ? (
             <button type="button" onClick={next} className="btn-primary px-6">
-              შემდეგი <ChevronRight size={18} />
+              {tr('შემდეგი')} <ChevronRight size={18} />
             </button>
           ) : (
             <button type="button" onClick={submit} disabled={saving} className="btn-primary px-6">
               {saving ? <Spinner className="h-5 w-5 text-white" /> : <Check size={18} />}
               {isEdit
-                ? 'შენახვა'
+                ? tr('შენახვა')
                 : meta?.payments.enabled && meta.payments.listingFee > 0 && user?.role !== 'admin'
-                  ? `გადახდა (${meta.payments.listingFee} ₾) და გამოქვეყნება`
-                  : 'გამოქვეყნება'}
+                  ? tr('გადახდა ({0} ₾) და გამოქვეყნება', meta.payments.listingFee)
+                  : tr('გამოქვეყნება')}
             </button>
           )}
         </div>

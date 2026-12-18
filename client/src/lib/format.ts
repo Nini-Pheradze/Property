@@ -1,3 +1,4 @@
+import { tr } from '@/i18n/core';
 import type { Currency, Property } from './types';
 
 const SYMBOL: Record<Currency, string> = { GEL: '₾', USD: '$' };
@@ -18,23 +19,23 @@ export function formatPrice(property: Pick<Property, 'priceUsd' | 'priceGel'>, c
 
 export function formatPerSqm(property: Pick<Property, 'pricePerSqm'>, currency: Currency): string {
   const value = currency === 'USD' ? property.pricePerSqm.usd : property.pricePerSqm.gel;
-  return currency === 'USD' ? `$${formatNumber(value)} / მ²` : `${formatNumber(value)} ₾ / მ²`;
+  return currency === 'USD' ? tr('${0} / მ²', formatNumber(value)) : tr('{0} ₾ / მ²', formatNumber(value));
 }
 
 /** ქირის ფასს ერთეული ემატება */
 export function priceSuffix(dealType: Property['dealType']): string {
-  if (dealType === 'rent') return ' / თვე';
-  if (dealType === 'daily') return ' / დღე';
+  if (dealType === 'rent') return tr(' / თვე');
+  if (dealType === 'daily') return tr(' / დღე');
   return '';
 }
 
 /** "5 წუთის წინ", "2 დღის წინ" ... */
 export function timeAgo(date: string | Date): string {
   const diff = (Date.now() - new Date(date).getTime()) / 1000;
-  if (diff < 60) return 'ახლახან';
-  if (diff < 3600) return `${Math.floor(diff / 60)} წუთის წინ`;
-  if (diff < 86400) return `${Math.floor(diff / 3600)} საათის წინ`;
-  if (diff < 86400 * 30) return `${Math.floor(diff / 86400)} დღის წინ`;
+  if (diff < 60) return tr('ახლახან');
+  if (diff < 3600) return tr('{0} წუთის წინ', Math.floor(diff / 60));
+  if (diff < 86400) return tr('{0} საათის წინ', Math.floor(diff / 3600));
+  if (diff < 86400 * 30) return tr('{0} დღის წინ', Math.floor(diff / 86400));
   return formatDate(date);
 }
 
@@ -42,7 +43,7 @@ const MONTHS = ['იან', 'თებ', 'მარ', 'აპრ', 'მაი',
 
 export function formatDate(date: string | Date): string {
   const d = new Date(date);
-  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  return `${d.getDate()} ${tr(MONTHS[d.getMonth()])} ${d.getFullYear()}`;
 }
 
 /** სერვერის ID-ის მოკლე ვერსია, მაგ. "#A1B2C3" */
